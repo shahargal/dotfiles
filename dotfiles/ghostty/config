@@ -9,7 +9,6 @@ window-padding-x = 0
 window-padding-y = 0
 window-padding-balance = true
 window-padding-color = extend
-window-decoration = none
 
 adjust-cursor-thickness = 2
 # precision=touchpad | discrete=mouse
@@ -50,6 +49,10 @@ keybind = ctrl+shift+j=text:\x1bJ
 keybind = ctrl+shift+h=text:\x1bH
 keybind = ctrl+shift+k=text:\x1bK
 keybind = ctrl+shift+l=text:\x1bL
+keybind = ctrl+shift+left=text:\x1bH
+keybind = ctrl+shift+down=text:\x1bJ
+keybind = ctrl+shift+up=text:\x1bK
+keybind = ctrl+shift+right=text:\x1bL
 keybind = ctrl+shift+comma=text:\x1b[27;5;60~
 keybind = ctrl+shift+period=text:\x1b[27;5;62~
 keybind = alt+shift+e=text:\x1bE
@@ -87,3 +90,4 @@ keybind = ctrl+zero=text:\x1b[48;5u
 app-notifications = no-clipboard-copy
 
 config-file = ?config.platform
+config-file = ?config.wm-mode

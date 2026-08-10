@@ -1,4 +1,4 @@
-# Ofir's Dotfiles
+# Shahar's Dotfiles
 
 Cross-platform dotfiles for a vim-centric, tiling WM, terminal-first workflow.
 
@@ -49,7 +49,7 @@ hypr-dots/          Hyprland config (submodule)
 ### macOS
 
 ```bash
-git clone --recurse-submodules git@github.com:ofirgall/dotfiles.git
+git clone --recurse-submodules git@github.com:shahargal/dotfiles.git
 cd dotfiles && make init && ./install-macos
 ```
 
@@ -58,7 +58,7 @@ See [macREADME/MANUAL.md](macREADME/MANUAL.md) for post-install manual steps (pe
 ### Linux (Ubuntu)
 
 ```bash
-git clone --recurse-submodules git@github.com:ofirgall/dotfiles.git
+git clone --recurse-submodules git@github.com:shahargal/dotfiles.git
 cd dotfiles && make init && ./install
 ```
 
@@ -69,7 +69,7 @@ Optional flags before running install:
 ### Windows
 
 ```bash
-git clone --recurse-submodules git@github.com:ofirgall/dotfiles.git
+git clone --recurse-submodules git@github.com:shahargal/dotfiles.git
 cd dotfiles && make init && ./install-windows
 ```
 

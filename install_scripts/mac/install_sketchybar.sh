@@ -9,4 +9,8 @@ else
     brew install FelixKratz/formulae/sketchybar
 fi
 
-brew services start sketchybar
+if [ ! -f "$HOME/.vanilla_macos" ]; then
+    brew services start sketchybar
+else
+    echo "Skipping SketchyBar start (vanilla macOS mode)"
+fi

@@ -1,13 +1,9 @@
-[user]
-	email = "ofirgal753@gmail.com"
-	name = "Ofir Gal"
+# personal identity (create ~/.git_user)
+[include]
+	path = ~/.git_user
 
-# include work email and settings
+# work identity override (create ~/.git_work)
 [includeIf "gitdir:~/workspace/work/"]
-	path = ~/.git_work
-[includeIf "gitdir:~/workspace/kernels/"]
-	path = ~/.git_work
-[includeIf "gitdir:~/go/"]
 	path = ~/.git_work
 
 [alias]

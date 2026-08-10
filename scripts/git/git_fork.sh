@@ -12,7 +12,7 @@ fi
 
 repo=$(git remote -v | grep "$origin" | grep fetch | sed -e "s/$origin\t//" | sed -e 's/ (fetch)//' | sed -e 's,https://github.com/\(.*\)/\(.*\),\2,')
 
-fork_url=git@github.com:ofirgall/$repo
+fork_url=git@github.com:shahargal/$repo
 
 echo "Adding $fork_url as 'fork'"
 

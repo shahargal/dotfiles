@@ -194,6 +194,8 @@ bind -n M-NPage select-window -n
 # Add +Shift to "Drag"
 bind -n M-, select-window -p
 bind -n M-. select-window -n
+bind -n M-Left select-window -p
+bind -n M-Right select-window -n
 bind -n M-< swap-window -d -t -1
 bind -n M-> swap-window -d -t +1
 # bind -n M-u if-shell "$is_nested_tmux" 'send-keys M-u' 'select-window -p'

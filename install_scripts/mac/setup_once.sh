@@ -12,8 +12,11 @@ defaults write -g KeyRepeat -int 2
 # Fn Lock: F1-F12 act as standard function keys (media controls require Fn)
 defaults write -g com.apple.keyboard.fnState -bool true
 
-# Hide native menu bar (replaced by SketchyBar)
-defaults write NSGlobalDomain _HIHideMenuBar -bool true
+if [ ! -f "$HOME/.vanilla_macos" ]; then
+    defaults write NSGlobalDomain _HIHideMenuBar -bool true
+else
+    defaults write NSGlobalDomain _HIHideMenuBar -bool false
+fi
 
 # Tap to Click on trackpad
 defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
@@ -51,7 +54,9 @@ killall Dock
 
 # Launch apps that need to be opened once to apply config / enable login item
 open -a Karabiner-Elements
-open -a AeroSpace
+if [ ! -f "$HOME/.vanilla_macos" ]; then
+    open -a AeroSpace
+fi
 open -a LinearMouse
 open -a BetterDisplay
 

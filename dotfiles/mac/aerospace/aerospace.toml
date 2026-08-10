@@ -65,11 +65,15 @@ gaps.outer.right =      0
 
 [mode.main.binding]
 
-# Focus (Super+hjkl) — crosses monitor boundaries, skips hidden accordion windows
-cmd-h = 'exec-and-forget ~/.local/bin/aerospace-scripts focus left'
-cmd-j = 'exec-and-forget ~/.local/bin/aerospace-scripts focus down'
-f15 = 'exec-and-forget ~/.local/bin/aerospace-scripts focus up'
-f16 = 'exec-and-forget ~/.local/bin/aerospace-scripts focus right'
+# Focus (Super+hjkl / Super+arrows) — crosses monitor boundaries
+cmd-h = 'focus --boundaries all-monitors-outer-frame left; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+cmd-j = 'focus --boundaries all-monitors-outer-frame down; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+f15 = 'focus --boundaries all-monitors-outer-frame up; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+f16 = 'focus --boundaries all-monitors-outer-frame right; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+cmd-left = 'focus --boundaries all-monitors-outer-frame left; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+cmd-down = 'focus --boundaries all-monitors-outer-frame down; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+cmd-up = 'focus --boundaries all-monitors-outer-frame up; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
+cmd-right = 'focus --boundaries all-monitors-outer-frame right; move-mouse window-lazy-center || move-mouse monitor-lazy-center'
 
 # Swap windows (Super+Shift+hjkl) — within workspace or across monitors
 cmd-shift-h = 'exec-and-forget ~/.local/bin/aerospace-scripts swap left'

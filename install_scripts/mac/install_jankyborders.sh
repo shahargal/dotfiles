@@ -9,4 +9,8 @@ else
     brew install FelixKratz/formulae/borders
 fi
 
-brew services start borders
+if [ ! -f "$HOME/.vanilla_macos" ]; then
+    brew services start borders
+else
+    echo "Skipping JankyBorders start (vanilla macOS mode)"
+fi
