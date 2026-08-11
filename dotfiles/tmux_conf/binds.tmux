@@ -243,6 +243,9 @@ bind -T copy-mode-vi Enter send-keys -X copy-selection-and-cancel
 # Copy with C-c
 bind -T copy-mode-vi C-c send-keys -X copy-selection
 
+bind -T copy-mode-vi C-Left send-keys -X previous-word
+bind -T copy-mode-vi C-Right send-keys -X next-word-end
+
 # Yank (without closing copy-mode) with y
 bind -T copy-mode-vi y run-shell "tmux send-keys -X copy-pipe \"xclip -i -selection clipboard > /dev/null 2>&1\"; true"
 
