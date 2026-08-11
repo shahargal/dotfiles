@@ -67,11 +67,10 @@ function ai() {
 
 # Git
 function g() {
-	# git fugitive
-	kv --git -- $@
+	git status $@
 }
 function gt() {
-	kv --tree -- $@
+	git log --oneline --graph --all $@
 }
 unalias gd # Remove ofir zsh framework ghs
 function gd() {
@@ -85,7 +84,7 @@ function _git_default_branch() {
 	fi
 }
 function gdm() {
-	kv --git-diff -- $(git merge-base HEAD $(_git_default_branch))
+	git diff $(git merge-base HEAD $(_git_default_branch))
 }
 function ldm() {
 	lazydiff diff $(git merge-base HEAD $(_git_default_branch))
