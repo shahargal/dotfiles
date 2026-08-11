@@ -75,7 +75,7 @@ function gt() {
 }
 unalias gd # Remove ofir zsh framework ghs
 function gd() {
-	kv --git-diff -- $@
+	git diff $@
 }
 function _git_default_branch() {
 	if git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then

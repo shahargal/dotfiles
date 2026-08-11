@@ -53,6 +53,10 @@ keybind = ctrl+shift+left=text:\x1bH
 keybind = ctrl+shift+down=text:\x1bJ
 keybind = ctrl+shift+up=text:\x1bK
 keybind = ctrl+shift+right=text:\x1bL
+keybind = alt+left=text:\x1b\x1b[D
+keybind = alt+right=text:\x1b\x1b[C
+keybind = alt+up=text:\x1b\x1b[A
+keybind = alt+down=text:\x1b\x1b[B
 keybind = ctrl+shift+comma=text:\x1b[27;5;60~
 keybind = ctrl+shift+period=text:\x1b[27;5;62~
 keybind = alt+shift+e=text:\x1bE
