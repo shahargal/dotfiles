@@ -85,6 +85,16 @@ bind -n C-l if-shell -b "$is_nvim" 'send-keys C-l'  "run-shell '$navigate right'
 # For killing k9s pods
 bind -T prefix M-k send-keys C-k
 
+# Pane navigation with alt+hjkl/arrows (vim-aware)
+bind -n M-h if-shell -b "$is_nvim" 'send-keys M-h' "run-shell '$navigate left'"
+bind -n M-j if-shell -b "$is_nvim || $is_fzf" 'send-keys M-j' "run-shell '$navigate down'"
+bind -n M-k if-shell -b "$is_nvim || $is_fzf" 'send-keys M-k' "run-shell '$navigate up'"
+bind -n M-l if-shell -b "$is_nvim" 'send-keys M-l' "run-shell '$navigate right'"
+bind -n M-Left if-shell -b "$is_nvim" 'send-keys M-Left' "run-shell '$navigate left'"
+bind -n M-Down if-shell -b "$is_nvim || $is_fzf" 'send-keys M-Down' "run-shell '$navigate down'"
+bind -n M-Up if-shell -b "$is_nvim || $is_fzf" 'send-keys M-Up' "run-shell '$navigate up'"
+bind -n M-Right if-shell -b "$is_nvim" 'send-keys M-Right' "run-shell '$navigate right'"
+
 # Bind force navigation for alt+shift+hjkl (override vim detection)
 bind -n M-H run-shell "$navigate left"
 bind -n M-J run-shell "$navigate down"
@@ -194,8 +204,6 @@ bind -n M-NPage select-window -n
 # Add +Shift to "Drag"
 bind -n M-, select-window -p
 bind -n M-. select-window -n
-bind -n M-Left select-window -p
-bind -n M-Right select-window -n
 bind -n M-< swap-window -d -t -1
 bind -n M-> swap-window -d -t +1
 # bind -n M-u if-shell "$is_nested_tmux" 'send-keys M-u' 'select-window -p'
