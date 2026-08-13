@@ -8,7 +8,7 @@ set -g monitor-activity off
 set -g visual-activity off
 set -g status-left-length 1000
 set -g status-right-length 1000
-set -g set-titles-string "#S - TMUX"
+set -g set-titles-string "#S: #W - TMUX"
 set -g set-titles on
 
 set -q -g status-utf8 on
@@ -160,8 +160,14 @@ set -gF @mod_suspended_text "#{@c_text_dark}"
 set -g @_mod_suspended_body "#[fg=#{@mod_suspended_bg}]#{@cap_l}#[fg=#{@mod_suspended_text},bg=#{@mod_suspended_bg},bold]SUSPENDED "
 set -g @mod_suspended "#{?#{@suspended_mode},#{E:@_mod_suspended_body},}"
 
+# agents — aggregate AI agent status counts across all sessions.
+# Hidden when no active agents. Script outputs a full Powerline bubble
+# (cap + bg colored by worst status + dark text).
+set -g @_agents_summary "#($HOME/agents-status/tmux/scripts/agents-summary.sh)"
+set -g @mod_agents "#{E:@_agents_summary}"
+
 set -g status-left "#{E:@mod_session} "
-set -g status-right "#{E:@mod_suspended}#{E:@mod_synced}#{E:@mod_zoomed}#{E:@mod_prefix}#{E:@mod_ssh}#{E:@mod_third_party_connections}"
+set -g status-right "#{E:@mod_suspended}#{E:@mod_synced}#{E:@mod_zoomed}#{E:@mod_prefix}#{E:@mod_ssh}#{E:@mod_agents}#{E:@mod_third_party_connections}"
 
 # ─── WINDOW TABS ────────────────────────────────────────────────────
 set -g window-status-current-format "#[fg=#{E:@_d3_active_number_bg},bg=#{@bar_bg}]#{@cap_l}#[fg=#{@win_active_number_text},bg=#{E:@_d3_active_number_bg},bold]#I #[fg=#{E:@_d3_active_number_bg},bg=#{@win_active_name_bg}]#{@seam}#[fg=#{@win_active_name_text},bg=#{@win_active_name_bg}]#W #[fg=#{@win_active_name_bg},bg=#{@bar_bg}]#{@cap_r}"

@@ -80,6 +80,10 @@ cmd-shift-h = 'exec-and-forget ~/.local/bin/aerospace-scripts swap left'
 cmd-shift-j = 'exec-and-forget ~/.local/bin/aerospace-scripts swap down'
 cmd-shift-k = 'exec-and-forget ~/.local/bin/aerospace-scripts swap up'
 cmd-shift-l = 'exec-and-forget ~/.local/bin/aerospace-scripts swap right'
+cmd-shift-left = 'exec-and-forget ~/.local/bin/aerospace-scripts swap left'
+cmd-shift-down = 'exec-and-forget ~/.local/bin/aerospace-scripts swap down'
+cmd-shift-up = 'exec-and-forget ~/.local/bin/aerospace-scripts swap up'
+cmd-shift-right = 'exec-and-forget ~/.local/bin/aerospace-scripts swap right'
 
 # Workspaces (Super+1-9) — grouped: switches all monitors together
 cmd-1 = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group 1'
@@ -173,12 +177,20 @@ cmd-alt-h = 'move left'
 cmd-alt-j = 'move down'
 cmd-alt-k = 'move up'
 cmd-alt-l = 'move right'
+cmd-alt-left = 'move left'
+cmd-alt-down = 'move down'
+cmd-alt-up = 'move up'
+cmd-alt-right = 'move right'
 
 # Resize (Super+Ctrl+hjkl)
 cmd-ctrl-h = 'resize width +50'
 cmd-ctrl-j = 'resize height +50'
 cmd-ctrl-k = 'resize height -50'
 cmd-ctrl-l = 'resize width -50'
+cmd-ctrl-left = 'resize width +50'
+cmd-ctrl-down = 'resize height +50'
+cmd-ctrl-up = 'resize height -50'
+cmd-ctrl-right = 'resize width -50'
 
 # Screenshot: region to clipboard (Super+s), UI toolbar to clipboard (Super+Shift+s)
 cmd-s = 'exec-and-forget screencapture -ic'

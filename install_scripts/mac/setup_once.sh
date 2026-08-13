@@ -45,6 +45,18 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 30 '{"en
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 31 '{"enabled" = 0; "value" = {"parameters" = (65535, 21, 1441792); "type" = "standard";};}'
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 184 '{"enabled" = 0; "value" = {"parameters" = (65535, 23, 1179648); "type" = "standard";};}'
 
+# Disable Mission Control Cmd+arrow bindings in tiling mode (AeroSpace handles these)
+if [ ! -f "$HOME/.vanilla_macos" ]; then
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 '{"enabled" = 0; "value" = {"parameters" = (65535, 126, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 '{"enabled" = 0; "value" = {"parameters" = (65535, 125, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 34 '{"enabled" = 0; "value" = {"parameters" = (65535, 126, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 35 '{"enabled" = 0; "value" = {"parameters" = (65535, 125, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 '{"enabled" = 0; "value" = {"parameters" = (65535, 123, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 80 '{"enabled" = 0; "value" = {"parameters" = (65535, 123, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 '{"enabled" = 0; "value" = {"parameters" = (65535, 124, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 82 '{"enabled" = 0; "value" = {"parameters" = (65535, 124, 9568256); "type" = "standard";};}'
+fi
+
 # Apply keyboard shortcut changes immediately (no logout needed)
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 

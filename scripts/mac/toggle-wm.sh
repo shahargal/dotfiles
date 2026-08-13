@@ -25,6 +25,18 @@ switch_to_vanilla() {
     defaults write NSGlobalDomain _HIHideMenuBar -bool false
     killall SystemUIServer 2>/dev/null || true
 
+    # Restore Mission Control Cmd+arrow and Cmd+Shift+arrow bindings
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 '{"enabled" = 1; "value" = {"parameters" = (65535, 126, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 '{"enabled" = 1; "value" = {"parameters" = (65535, 125, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 34 '{"enabled" = 1; "value" = {"parameters" = (65535, 126, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 35 '{"enabled" = 1; "value" = {"parameters" = (65535, 125, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 '{"enabled" = 1; "value" = {"parameters" = (65535, 123, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 80 '{"enabled" = 1; "value" = {"parameters" = (65535, 123, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 '{"enabled" = 1; "value" = {"parameters" = (65535, 124, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 82 '{"enabled" = 1; "value" = {"parameters" = (65535, 124, 9568256); "type" = "standard";};}'
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    killall Dock 2>/dev/null || true
+
     ln -sf config.wm-vanilla "$GHOSTTY_CONFIG/config.wm-mode"
     killall -USR1 ghostty 2>/dev/null || true
 
@@ -43,6 +55,18 @@ switch_to_tiling() {
 
     defaults write NSGlobalDomain _HIHideMenuBar -bool true
     killall SystemUIServer 2>/dev/null || true
+
+    # Disable Mission Control Cmd+arrow and Cmd+Shift+arrow bindings (AeroSpace handles these)
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 '{"enabled" = 0; "value" = {"parameters" = (65535, 126, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 '{"enabled" = 0; "value" = {"parameters" = (65535, 125, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 34 '{"enabled" = 0; "value" = {"parameters" = (65535, 126, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 35 '{"enabled" = 0; "value" = {"parameters" = (65535, 125, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 '{"enabled" = 0; "value" = {"parameters" = (65535, 123, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 80 '{"enabled" = 0; "value" = {"parameters" = (65535, 123, 9568256); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 '{"enabled" = 0; "value" = {"parameters" = (65535, 124, 9437184); "type" = "standard";};}'
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 82 '{"enabled" = 0; "value" = {"parameters" = (65535, 124, 9568256); "type" = "standard";};}'
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    killall Dock 2>/dev/null || true
 
     brew services start sketchybar
     brew services start borders
