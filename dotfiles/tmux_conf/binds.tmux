@@ -267,6 +267,9 @@ bind -n F12 if-shell "$is_nvim" "send-keys F12" 'setw synchronize-panes' # Toggl
 # Toggle the current window's AI agent IDLE status
 # bind -n M-i run-shell -b "$helpers toggle_ai_agent_idle #{pane_id}"
 
+# Jump to an agent session via fzf picker
+bind -n M-a if-shell "$is_nvim" "send-keys M-a" 'display-popup -E -w 60% -h 50% "$HOME/.tmux_conf/agents-picker.sh"'
+
 # Tag the current window with a custom number-circle color (or clear).
 # Accepts hex (#ff0000) or a known color name (red/green/mauve/peach/...).
 # The bind only sets @window_color. @window_color_active (the dim) is
