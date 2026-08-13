@@ -49,7 +49,7 @@ if ! [ -z "$VIEW_TMUX_SESSION" ]; then # tmux-go
 
 fi
 
-export ZSH_TMUX_ALWAYS_SELECT_SESSION=true
+export ZSH_TMUX_ALWAYS_SELECT_SESSION=false
 # select_tmux_session.sh
 if [ -z "$TMUX" ] && [ -z "${HERDR_PANE_ID:-}" ]; then
 	cd ~
