@@ -66,8 +66,13 @@ function ai() {
 }
 
 # Git
+# Bare `g` is git status; with args it's a plain git prefix (g st, g co ...)
 function g() {
-	git status $@
+	if [ $# -eq 0 ]; then
+		git status
+	else
+		git "$@"
+	fi
 }
 function gt() {
 	git log --oneline --graph --all $@
