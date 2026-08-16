@@ -270,6 +270,9 @@ bind -n F12 if-shell "$is_nvim" "send-keys F12" 'setw synchronize-panes' # Toggl
 # Jump to an agent session via fzf picker
 bind -n M-a if-shell "$is_nvim" "send-keys M-a" 'display-popup -E -w 60% -h 50% "$HOME/.tmux_conf/agents-picker.sh"'
 
+# Jump to any tmux session via fzf picker
+bind -n M-s display-popup -E -w 60% -h 50% "$HOME/.tmux_conf/sessions-picker.sh"
+
 # Tag the current window with a custom number-circle color (or clear).
 # Accepts hex (#ff0000) or a known color name (red/green/mauve/peach/...).
 # The bind only sets @window_color. @window_color_active (the dim) is

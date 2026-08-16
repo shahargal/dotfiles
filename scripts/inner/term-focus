@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# term-focus - focus the terminal window hosting a tmux target.
+#
+#   term-focus [opts] <session> [window]   window may be an index (3) or an id (@7)
+#   term-focus [opts] --pane <pane-id>     resolve session/window/pane from a pane
+#   term-focus --title <title>             raw: raise a terminal window by title
+#
+# opts:
+#   --no-fallback   never switch-client; exit 3 when no terminal is attached
+#
+# exit: 0 focused, 3 nothing to focus (no attached client / unsupported platform), 1 error
+#
+# Generic on purpose: the agents-status picker, the all-sessions picker and
+# agents-status/core/focus are all just consumers.
+
+set -u
+
+APP="${TERM_FOCUS_APP:-Ghostty}"
+
+usage() {
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+}
+
+# --- window-raise backends -------------------------------------------------
+# Each takes the candidate titles as arguments: first an exact match, then
+# prefixes to try in order.
+
+_raise_darwin() {
+    osascript - "$APP" "$@" <<'APPLESCRIPT' 2>/dev/null
+on run argv
+    set appName to item 1 of argv
+    set exactTitle to item 2 of argv
+    set prefixes to rest of (rest of argv)
+    tell application appName to activate
+    tell application "System Events"
+        tell process appName
+            set menuItems to name of every menu item of menu "Window" of menu bar 1
+            repeat with itemName in menuItems
+                if (itemName as string) is exactTitle then
+                    click menu item itemName of menu "Window" of menu bar 1
+                    return
+                end if
+            end repeat
+            repeat with p in prefixes
+                repeat with itemName in menuItems
+                    if (itemName as string) starts with (p as string) then
+                        click menu item itemName of menu "Window" of menu bar 1
+                        return
+                    end if
+                end repeat
+            end repeat
+        end tell
+    end tell
+end run
+APPLESCRIPT
+}
+
+_raise_hyprland() {
+    command -v hyprctl >/dev/null 2>&1 || return 3
+    command -v jq >/dev/null 2>&1 || return 3
+
+    clients_json="$(hyprctl clients -j 2>/dev/null)"
+    [ -n "$clients_json" ] || return 3
+
+    # Match by title. Pid matching doesn't work for single-process terminals
+    # like ghostty/gnome-terminal where many windows share one pid.
+    match=""
+    for candidate in "$@"; do
+        [ -n "$candidate" ] || continue
+        match="$(printf '%s' "$clients_json" | jq -r --arg t "$candidate" \
+            '.[] | select(.title == $t or (.title | startswith($t))) | "\(.address) \(.workspace.id)"' \
+            | head -1)"
+        [ -n "$match" ] && break
+    done
+    [ -n "$match" ] || return 3
+
+    addr="${match%% *}"
+    ws="${match##* }"
+
+    # Switch vdesk first (virtual-desktops plugin) so focuswindow lands on the
+    # correct desktop on multi-monitor setups.
+    [ -n "$ws" ] && hyprctl dispatch vdesk "$ws" >/dev/null 2>&1
+    hyprctl dispatch focuswindow "address:$addr" >/dev/null 2>&1
+}
+
+# raise_window EXACT_TITLE [PREFIX...]
+raise_window() {
+    case "$(uname)" in
+        Darwin) _raise_darwin "$@" ;;
+        Linux) _raise_hyprland "$@" ;;
+        *) return 3 ;;
+    esac
+}
+
+# --- tmux -> title ---------------------------------------------------------
+
+# Render tmux's own set-titles-string for the session, so we never hard-code
+# the title format (it has drifted before: "#S - TMUX" -> "#S: #W - TMUX").
+session_title() {
+    session="$1"
+    fmt="$(tmux show-options -gv set-titles-string 2>/dev/null)"
+    [ -n "$fmt" ] || return 0
+    tmux display-message -p -t "$session:" "$fmt" 2>/dev/null
+}
+
+# --- main ------------------------------------------------------------------
+
+fallback=1
+pane=""
+title=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --no-fallback) fallback=0 ;;
+        --pane) shift; pane="${1:-}" ;;
+        --title) shift; title="${1:-}" ;;
+        -h|--help) usage ;;
+        --) shift; break ;;
+        -*) echo "term-focus: unknown option $1" >&2; exit 1 ;;
+        *) break ;;
+    esac
+    shift
+done
+
+# Raw title mode: no tmux resolution at all.
+if [ -n "$title" ]; then
+    raise_window "$title" "$title"
+    exit $?
+fi
+
+command -v tmux >/dev/null 2>&1 || exit 1
+
+session=""
+window=""
+
+if [ -n "$pane" ]; then
+    info="$(tmux display-message -p -t "$pane" '#{session_name}	#{window_id}' 2>/dev/null)"
+    [ -n "$info" ] || exit 1
+    session="${info%%	*}"
+    window="${info##*	}"
+else
+    session="${1:-}"
+    window="${2:-}"
+fi
+
+[ -n "$session" ] || usage
+
+# 1. Select the target window/pane inside tmux.
+if [ -n "$window" ]; then
+    tmux select-window -t "$session:$window" 2>/dev/null
+fi
+[ -n "$pane" ] && tmux select-pane -t "$pane" 2>/dev/null
+
+# 2. Already on the target session in this client -> nothing to raise.
+if [ -n "${TMUX:-}" ]; then
+    current="$(tmux display-message -p '#{client_session}' 2>/dev/null)"
+    [ "$current" = "$session" ] && exit 0
+fi
+
+# 3. A terminal is attached to the session -> raise its window.
+if tmux list-clients -t "$session" 2>/dev/null | grep -q .; then
+    raise_window "$(session_title "$session")" "$session: " "$session - TMUX" "$session"
+    exit $?
+fi
+
+# 4. Nothing attached -> take over the current client, if we have one.
+if [ "$fallback" -eq 1 ] && [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "$session" 2>/dev/null
+    exit 0
+fi
+
+exit 3

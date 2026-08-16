@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 # fzf picker for AI agent sessions.
-# Called from tmux display-popup; reads agents-status state.json,
-# presents a colored fzf list, and focuses the selected session.
+# Called from tmux display-popup; reads agents-status state.json, presents a
+# colored fzf list, and hands the pick to term-focus (generic focus tool).
 
 STATE_FILE="$HOME/.cache/agents-status/state.json"
-FOCUS_CMD="$HOME/agents-status/core/focus"
+FOCUS_CMD="$HOME/dotfiles_scripts/inner/term-focus"
 
 [ -f "$STATE_FILE" ] || exit 0
 command -v fzf >/dev/null 2>&1 || exit 0
-
-CURRENT_SESSION="$(tmux display-message -p '#{client_session}' 2>/dev/null)"
 
 lines="$(python3 - "$STATE_FILE" <<'PY'
 import json, sys, time
@@ -86,12 +84,4 @@ selected="$(echo "$lines" | fzf --ansi --no-sort --reverse --no-info \
 session="$(echo "$selected" | cut -f2)"
 window="$(echo "$selected" | cut -f3)"
 
-if [ "$session" = "$CURRENT_SESSION" ]; then
-    tmux select-window -t "$session:$window" 2>/dev/null
-elif tmux list-clients -t "$session" 2>/dev/null | grep -q .; then
-    "$FOCUS_CMD" "$session" "$window"
-else
-    # No terminal attached to this session — switch current client as last resort
-    tmux select-window -t "$session:$window" 2>/dev/null
-    tmux switch-client -t "$session" 2>/dev/null
-fi
+"$FOCUS_CMD" "$session" "$window"
