@@ -6,6 +6,9 @@
 [includeIf "gitdir:~/workspace/work/"]
 	path = ~/.git_work
 
+[includeIf "gitdir:~/Library/Application Support/solo/"]
+	path = ~/.git_work
+
 [alias]
 	co = checkout
 	st = status

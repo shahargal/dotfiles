@@ -53,9 +53,6 @@ bind -n M-O if-shell "$is_nvim || $is_nested_tmux" 'split-window -v -c "#{pane_c
 # Kill pane with ALT+w
 bind -n M-w if-shell "$is_nvim || $is_nested_tmux" "send-keys M-w" "run-shell ~/dotfiles_scripts/inner/kill_pane.sh"
 bind -n M-W "kill-window"
-# Kill pane with ALT+q
-bind -n M-q if-shell "$is_nvim" "send-keys M-q" "run-shell ~/dotfiles_scripts/inner/kill_pane.sh"
-bind -n M-Q if-shell "$is_nested_tmux" "send-keys M-q" "kill-window"
 
 ## Split windows to reconnect with ssh
 # Split windows and ssh to the remote that was connected
@@ -169,6 +166,8 @@ bind -n C-Tab last-window
 bind -n M-- select-window -p
 bind -n M-` last-window
 bind -n M-= select-window -n
+bind -n M-_ swap-window -d -t -1
+bind -n M-+ swap-window -d -t +1
 
 bind -T copy-mode-vi M-0 select-window -t :=10
 bind -T copy-mode-vi M-1 select-window -t :=1
