@@ -296,6 +296,91 @@ fn current_group(conn: &mut Connection) -> String {
         .to_string()
 }
 
+/// Immediately update sketchybar workspace colors for a group switch.
+/// Reads pre-computed colors from the agent-status sentinel file, then
+/// sends a single `sketchybar --set` (~5ms) instead of waiting for the
+/// trigger → plugin.sh chain (~14 script invocations).
+fn instant_ws_colors(cur: &str, new_group: &str) {
+    use std::os::unix::fs::MetadataExt;
+    use std::process::Command;
+
+    let uid = std::fs::metadata(home())
+        .map(|m| m.uid())
+        .unwrap_or(501);
+    let sentinel = std::fs::read_to_string(format!("/tmp/agent-status-bg-{uid}"))
+        .unwrap_or_default();
+
+    let mut lines = sentinel.lines();
+    let header: serde_json::Value = lines
+        .next()
+        .and_then(|l| serde_json::from_str(l).ok())
+        .unwrap_or(serde_json::Value::Null);
+
+    let str_field = |v: &serde_json::Value, k: &str| -> String {
+        v[k].as_str().unwrap_or("").to_string()
+    };
+
+    let def_bg_f = str_field(&header, "default_bg_focused");
+    let def_bg_u = str_field(&header, "default_bg_unfocused");
+    let def_text_f = str_field(&header, "default_text_focused");
+    let def_text_u = str_field(&header, "default_text_unfocused");
+
+    if def_bg_f.is_empty() {
+        return;
+    }
+
+    let cur_id: i64 = cur.parse().unwrap_or(0);
+    let new_id: i64 = new_group.parse().unwrap_or(0);
+
+    let mut cur_bg_u = String::new();
+    let mut cur_text_u = String::new();
+    let mut new_bg_f = String::new();
+    let mut new_text_f = String::new();
+
+    for line in lines {
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(line) {
+            let id = val["id"].as_i64().unwrap_or(-1);
+            if id == cur_id {
+                cur_bg_u = str_field(&val, "bg_unfocused");
+                cur_text_u = str_field(&val, "text_unfocused");
+            } else if id == new_id {
+                new_bg_f = str_field(&val, "bg_focused");
+                new_text_f = str_field(&val, "text_focused");
+            }
+        }
+    }
+
+    let old_bg = if cur_bg_u.is_empty() { &def_bg_u } else { &cur_bg_u };
+    let old_text = if cur_text_u.is_empty() { &def_text_u } else { &cur_text_u };
+    let new_bg = if new_bg_f.is_empty() { &def_bg_f } else { &new_bg_f };
+    let new_text = if new_text_f.is_empty() { &def_text_f } else { &new_text_f };
+
+    let display = std::fs::read_to_string("/tmp/sketchybar-display-info").unwrap_or_default();
+    let dlines: Vec<&str> = display.lines().collect();
+    let suffixes: Vec<&str> =
+        if dlines.len() >= 2 && !dlines[0].is_empty() && !dlines[1].is_empty() {
+            vec![".builtin", ".ext"]
+        } else {
+            vec![""]
+        };
+
+    let mut cmd = Command::new("/opt/homebrew/bin/sketchybar");
+    for sfx in &suffixes {
+        cmd.arg("--set")
+            .arg(format!("space.{cur}{sfx}"))
+            .arg(format!("background.color={old_bg}"))
+            .arg(format!("icon.color={old_text}"))
+            .arg(format!("label.color={old_text}"));
+        cmd.arg("--set")
+            .arg(format!("space.{new_group}{sfx}"))
+            .arg(format!("background.color={new_bg}"))
+            .arg(format!("icon.color={new_text}"))
+            .arg(format!("label.color={new_text}"));
+    }
+
+    let _ = cmd.status();
+}
+
 /// Switch all monitors to workspace group N atomically.
 fn switch_group(conn: &mut Connection, group: &str) {
     use std::process::Command;
@@ -338,7 +423,10 @@ fn switch_group(conn: &mut Connection, group: &str) {
         let _ = std::fs::write(WS_CACHE, lines.join("\n") + "\n");
     }
 
-    // Trigger sketchybar in background (before switches for visual responsiveness)
+    // Instant color swap via direct --set (~5ms) before the trigger chain
+    instant_ws_colors(&cur, group);
+
+    // Full update in background (labels, visibility, window counts)
     let _ = Command::new("/opt/homebrew/bin/sketchybar")
         .arg("--trigger").arg(format!("aerospace_workspace_change_{cur}"))
         .arg(format!("FOCUSED_WORKSPACE={focused_ws}"))
