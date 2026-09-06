@@ -142,8 +142,8 @@ cmd-enter = "exec-and-forget osascript -e 'tell application \"Ghostty\" to new w
 # Open browser (Super+b: Default, Super+Shift+b: Profile 1, Super+Alt+b: Profile 2 → YouTube)
 # Saves mouse workspace before launch so move-to-cursor-monitor uses it instead of
 # querying the mouse monitor (which may have changed due to macOS focus-stealing).
-cmd-b = 'exec-and-forget aerospace list-workspaces --monitor mouse --visible > /tmp/aerospace-open-target && /usr/bin/open -na "Google Chrome" --args --profile-directory=Default --new-window'
-cmd-shift-b = 'exec-and-forget aerospace list-workspaces --monitor mouse --visible > /tmp/aerospace-open-target && /usr/bin/open -na "Google Chrome" --args --profile-directory="Profile 1" --new-window'
+cmd-b = 'exec-and-forget aerospace list-workspaces --monitor mouse --visible > /tmp/aerospace-open-target && /usr/bin/open -na "Google Chrome" --args --profile-directory="Profile 1" --new-window'
+cmd-shift-b = 'exec-and-forget aerospace list-workspaces --monitor mouse --visible > /tmp/aerospace-open-target && /usr/bin/open -na "Google Chrome" --args --profile-directory=Default --new-window'
 cmd-alt-b = 'exec-and-forget aerospace list-workspaces --monitor mouse --visible > /tmp/aerospace-open-target && /usr/bin/open -na "Google Chrome" --args --profile-directory="Profile 2" --new-window https://www.youtube.com'
 
 # Close window (Super+q)
@@ -154,13 +154,15 @@ cmd-q = 'exec-and-forget ~/.local/bin/aerospace-scripts close'
 # Maximize toggle (Super+m)
 cmd-m = ['layout tiles accordion', 'exec-and-forget sketchybar --trigger window_count_change']
 
-# Prev/next group (Super+, / Super+.)
+# Prev/next group (Super+, / Super+. / Super+- / Super+=)
 cmd-comma = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-relative prev'
 cmd-period = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-relative next'
+cmd-minus = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-relative prev'
+cmd-equal = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-relative next'
 
 # Last group (Super+`)
 cmd-backtick = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-back'
-f13 = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-back' # Voyager: = is where ` is
+f13 = 'exec-and-forget ~/.local/bin/aerospace-scripts switch-group-relative next' # Voyager: Cmd+= → F13 via Karabiner
 
 # Hide window (Super+n) / Un-hide last (Super+shift+n)
 cmd-n = 'exec-and-forget ~/.local/bin/aerospace-scripts minimize'

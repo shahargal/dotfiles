@@ -26,6 +26,31 @@ usage() {
 # Each takes the candidate titles as arguments: first an exact match, then
 # prefixes to try in order.
 
+_raise_aerospace() {
+    command -v aerospace >/dev/null 2>&1 || return 3
+    aerospace list-windows --all --json 2>/dev/null | grep -q . || return 3
+
+    local wid=""
+    local windows_json
+    windows_json="$(aerospace list-windows --all --json 2>/dev/null)"
+
+    for candidate in "$@"; do
+        [ -n "$candidate" ] || continue
+        wid="$(printf '%s' "$windows_json" | python3 -c "
+import json, sys
+wins = json.load(sys.stdin)
+c = sys.argv[1]
+for w in wins:
+    if w['window-title'] == c or w['window-title'].startswith(c):
+        print(w['window-id']); break
+" "$candidate" 2>/dev/null)"
+        [ -n "$wid" ] && break
+    done
+    [ -n "$wid" ] || return 3
+
+    aerospace focus --window-id "$wid" 2>/dev/null
+}
+
 _raise_darwin() {
     osascript - "$APP" "$@" <<'APPLESCRIPT' 2>/dev/null
 on run argv
@@ -87,7 +112,7 @@ _raise_hyprland() {
 # raise_window EXACT_TITLE [PREFIX...]
 raise_window() {
     case "$(uname)" in
-        Darwin) _raise_darwin "$@" ;;
+        Darwin) _raise_aerospace "$@" || _raise_darwin "$@" ;;
         Linux) _raise_hyprland "$@" ;;
         *) return 3 ;;
     esac
