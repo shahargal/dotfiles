@@ -23,10 +23,10 @@ sidebar_max_width = 50 # default = 36
 [keys]
 prefix = "ctrl+b"
 
-split_vertical = "alt+shift+e"
-split_horizontal = "prefix+o"
-close_pane = ""
-zoom = "alt+shift+z"
+split_vertical = "alt+e"
+split_horizontal = "alt+o"
+close_pane = "alt+w"
+zoom = "alt+z"
 
 new_tab = "alt+t"
 switch_tab = "alt+1..9"
@@ -39,10 +39,10 @@ move_tab_next = "alt+shift+."
 new_workspace = "prefix+shift+n"
 workspace_picker = "prefix+w"
 
-focus_pane_left = "alt+shift+h"
-focus_pane_down = "alt+shift+j"
-focus_pane_up = "alt+shift+k"
-focus_pane_right = "alt+shift+l"
+focus_pane_left = "ctrl+h"
+focus_pane_down = "ctrl+j"
+focus_pane_up = "ctrl+k"
+focus_pane_right = "ctrl+l"
 
 swap_pane_left = "prefix+shift+h"
 swap_pane_down = "prefix+shift+j"
@@ -72,64 +72,53 @@ edit_scrollback = "prefix+c"
 [ui.toast]
 delivery = "system"
 
-# Nvim-aware binds via herdr-nvim-aware plugin
+# Alt+arrow pane navigation (alternative to ctrl+hjkl)
 [[keys.command]]
-key = "ctrl+h"
-type = "plugin_action"
-command = "herdr-nvim-aware.left"
+key = "alt+left"
+type = "shell"
+command = "herdr pane focus --direction left"
 
 [[keys.command]]
-key = "ctrl+j"
-type = "plugin_action"
-command = "herdr-nvim-aware.down"
+key = "alt+down"
+type = "shell"
+command = "herdr pane focus --direction down"
 
 [[keys.command]]
-key = "ctrl+k"
-type = "plugin_action"
-command = "herdr-nvim-aware.up"
+key = "alt+up"
+type = "shell"
+command = "herdr pane focus --direction up"
 
 [[keys.command]]
-key = "ctrl+l"
-type = "plugin_action"
-command = "herdr-nvim-aware.right"
+key = "alt+right"
+type = "shell"
+command = "herdr pane focus --direction right"
+
+# Prefix+ctrl+arrow resize (alternative to prefix+ctrl+hjkl)
+[[keys.command]]
+key = "prefix+ctrl+left"
+type = "shell"
+command = "herdr pane resize --direction left --amount 1"
 
 [[keys.command]]
-key = "alt+e"
-type = "plugin_action"
-command = "herdr-nvim-aware.split_v"
+key = "prefix+ctrl+down"
+type = "shell"
+command = "herdr pane resize --direction down --amount 1"
 
 [[keys.command]]
-key = "alt+o"
-type = "plugin_action"
-command = "herdr-nvim-aware.split_h"
+key = "prefix+ctrl+up"
+type = "shell"
+command = "herdr pane resize --direction up --amount 1"
 
 [[keys.command]]
-key = "alt+w"
-type = "plugin_action"
-command = "herdr-nvim-aware.close"
+key = "prefix+ctrl+right"
+type = "shell"
+command = "herdr pane resize --direction right --amount 1"
 
-[[keys.command]]
-key = "alt+q"
-type = "plugin_action"
-command = "herdr-nvim-aware.quit"
-
-[[keys.command]]
-key = "alt+z"
-type = "plugin_action"
-command = "herdr-nvim-aware.zoom"
-
-# Popups
-[[keys.command]]
-key = "prefix+n"
-type = "popup"
-command = "ez session note open"
-width = "65%"
-height = "65%"
-
+# Extrakto
 [[keys.command]]
 key = "ctrl+space"
 type = "plugin_action"
-command = "herdr-nvim-aware.extrakto"
+command = "extrakto-herdr.open"
 
 [[keys.command]]
 key = "ctrl+shift+space"
@@ -140,6 +129,14 @@ command = "extrakto-herdr.open"
 key = "prefix+u"
 type = "plugin_action"
 command = "extrakto-herdr.open-url"
+
+# Popups
+[[keys.command]]
+key = "prefix+n"
+type = "popup"
+command = "ez session note open"
+width = "65%"
+height = "65%"
 
 # Last-tab (like tmux last-window)
 [[keys.command]]
@@ -236,7 +233,7 @@ rows = [
 
 [ui.sidebar.agents]
 rows = [[
-  {token = "agent_index", fg = "#f9e2af", bold = true},
+  {token = "$agent_index", fg = "#f9e2af", bold = true},
   "state_icon",
   "workspace",
   "tab"
