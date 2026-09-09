@@ -45,7 +45,6 @@ note_cd = "alt-I"
 [plugins]
 enabled = [
     "git-worktree",
-    "tmux",
     "cursor-mcp-auth",
     "cursor-mcp-approvals",
     "cursor-trusted-workspace",
