@@ -27,6 +27,11 @@
         "acceleration" : 1,
         "disableAcceleration" : false,
         "speed" : 0
+      },
+      "scrolling" : {
+        "reverse" : {
+          "vertical" : false
+        }
       }
     },
     {

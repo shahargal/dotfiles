@@ -17,6 +17,7 @@ mouse-hide-while-typing = true
 confirm-close-surface = false
 
 background = #000000
+background-opacity = 0.85
 foreground = #ffffff
 
 # Normal colors
@@ -61,6 +62,12 @@ keybind = ctrl+zero=text:\x1b[48;5u
 # Word-jump with ctrl+arrows (replaces alt+arrows which are now herdr pane nav)
 keybind = ctrl+left=text:\x1b[1;5D
 keybind = ctrl+right=text:\x1b[1;5C
+
+# Alt+arrows as xterm modifier sequences for herdr pane navigation
+keybind = alt+left=text:\x1b[1;3D
+keybind = alt+right=text:\x1b[1;3C
+keybind = alt+up=text:\x1b[1;3A
+keybind = alt+down=text:\x1b[1;3B
 
 app-notifications = no-clipboard-copy
 
