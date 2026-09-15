@@ -6,10 +6,13 @@ The herdr config uses a **generated config** approach:
 
 ```
 dotfiles/herdr/
-  common-config.toml   ← shared config (edit this)
-  windows-config.toml  ← Windows-only overrides
-  generate-config.sh   ← merges common + platform → config.toml
-  config.toml          ← GENERATED (gitignored, do NOT edit directly)
+  common-config.toml      ← shared config (edit this)
+  windows-config.toml     ← Windows-only overrides
+  theme-dark-config.toml  ← dark theme settings
+  theme-light-config.toml ← light theme settings
+  theme-config.toml       ← SYMLINK (gitignored), points to active theme
+  generate-config.sh      ← merges common + platform + theme → config.toml
+  config.toml             ← GENERATED (gitignored, do NOT edit directly)
 ```
 
 ## How to Edit
@@ -24,7 +27,7 @@ dotfiles/herdr/
    If no platform file exists, `common-config.toml` is copied as-is.
 4. **Validate** with `herdr config check`.
 
-The merge uses `yq` deep-merge (`*+`), so platform files only need to specify overrides.
+The merge uses `yq` deep-merge (`*+`), so platform and theme files only need to specify overrides. Theme is merged last so it always wins.
 
 ## Viewing Herdr Defaults
 

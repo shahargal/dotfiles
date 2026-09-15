@@ -104,6 +104,7 @@
     - [install_scripts/mac/install_agents_status.sh, Installing agents-status]
     - [touch -h ~/.config/karabiner/karabiner.json, Triggering Karabiner reload]
     - [ln -sf config.macos dotfiles/ghostty/config.platform, Setting Ghostty platform config]
+    - [ln -sf theme-dark-config.toml dotfiles/herdr/theme-config.toml, Setting herdr theme to dark]
     - [install_scripts/install_ghostty_plugins.sh, Installing ghostty plugins]
     - [install_scripts/mac/install_kvim.sh, Installing KoalaVim]
     - [dotfiles/herdr/generate-config.sh mac, Generating herdr config]

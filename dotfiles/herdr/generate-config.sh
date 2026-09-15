@@ -3,16 +3,27 @@ set -e
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 PLATFORM_FILE="$DIR/${1:?Usage: generate-config.sh <platform> (e.g. windows, mac)}-config.toml"
+THEME_FILE="$DIR/theme-config.toml"
 COMMON_FILE="$DIR/common-config.toml"
 OUTPUT="$DIR/config.toml"
 
-if [ ! -f "$PLATFORM_FILE" ]; then
-    cp "$COMMON_FILE" "$OUTPUT"
-    exit 0
+TMPDIR="${TMPDIR:-${TEMP:-${TMP:-/tmp}}}"
+
+yq -p toml -o yaml '.' "$COMMON_FILE" > "$TMPDIR/herdr-common.yaml"
+
+if [ -f "$PLATFORM_FILE" ]; then
+    yq -p toml -o yaml '.' "$PLATFORM_FILE" > "$TMPDIR/herdr-platform.yaml"
+else
+    echo '{}' > "$TMPDIR/herdr-platform.yaml"
 fi
 
-TMPDIR="${TMPDIR:-${TEMP:-${TMP:-/tmp}}}"
-yq -p toml -o yaml '.' "$COMMON_FILE" > "$TMPDIR/herdr-common.yaml"
-yq -p toml -o yaml '.' "$PLATFORM_FILE" > "$TMPDIR/herdr-platform.yaml"
-yq -o toml ". *+ load(\"$TMPDIR/herdr-platform.yaml\")" "$TMPDIR/herdr-common.yaml" > "$OUTPUT"
-rm -f "$TMPDIR/herdr-common.yaml" "$TMPDIR/herdr-platform.yaml"
+if [ -f "$THEME_FILE" ]; then
+    yq -p toml -o yaml '.' "$THEME_FILE" > "$TMPDIR/herdr-theme.yaml"
+else
+    echo '{}' > "$TMPDIR/herdr-theme.yaml"
+fi
+
+yq -o toml ". *+ load(\"$TMPDIR/herdr-platform.yaml\") *+ load(\"$TMPDIR/herdr-theme.yaml\")" \
+    "$TMPDIR/herdr-common.yaml" > "$OUTPUT"
+
+rm -f "$TMPDIR/herdr-common.yaml" "$TMPDIR/herdr-platform.yaml" "$TMPDIR/herdr-theme.yaml"
