@@ -35,3 +35,9 @@ Ghostty may hold the macOS Secure Input lock, which prevents AeroSpace from inte
 install_scripts/mac/setup_once.sh
 ```
 Requires logout for key repeat changes to take effect.
+
+## Atuin: Import Existing History
+Run once after atuin is installed (Ctrl-R search). Not in the install script, so reruns don't double-import:
+```bash
+atuin import zsh && atuin import zsh-hist-db
+```

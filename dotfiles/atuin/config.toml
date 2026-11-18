@@ -1,0 +1,9 @@
+# https://docs.atuin.sh/configuration/config/
+auto_sync = false
+update_check = false
+search_mode = "fuzzy"
+filter_mode = "global"
+style = "compact"
+inline_height = 20
+enter_accept = false # Enter puts the command on the line; it doesn't run it right away
+keymap_mode = "auto" # follow zsh-vi-mode insert/normal mode

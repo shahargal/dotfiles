@@ -62,6 +62,8 @@
         path: dotfiles/cursor-cli-wrapper.toml
     ~/.config/gh-dash/config.yml:
         path: dotfiles/gh-dash/config.yml
+    ~/.config/atuin/config.toml:
+        path: dotfiles/atuin/config.toml
 
 - create:
     - ~/projects

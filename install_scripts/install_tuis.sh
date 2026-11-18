@@ -25,3 +25,6 @@ cargo install tuitab
 
 # https://github.com/KoalaVim/ez-workspaces
 cargo install --git https://github.com/KoalaVim/ez-workspaces
+
+# https://github.com/atuinsh/atuin - shell history search
+cargo install atuin
