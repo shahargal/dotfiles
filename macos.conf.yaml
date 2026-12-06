@@ -58,11 +58,11 @@
         path: dotfiles/ripgreprc
     ~/.config/yazi:
         path: dotfiles/yazi
-    ~/.claude/settings.json:
+    ~/.local/share/claude-config/settings.json:
         path: dotfiles/claude/settings.json
     ~/.pi/agent/settings.json:
         path: dotfiles/pi/settings.json
-    ~/.claude/statusline-command.sh:
+    ~/.local/share/claude-config/statusline-command.sh:
         path: dotfiles/claude/statusline-command.sh
     ~/.cursor/statusline.sh:
         path: dotfiles/cursor/statusline.sh

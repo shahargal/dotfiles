@@ -27,6 +27,9 @@ if $NO_SUDO; then
 	[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 fi
 
+# Claude Code config dir (kept out of ~/.claude so other harnesses don't auto-read it)
+export CLAUDE_CONFIG_DIR="$HOME/.local/share/claude-config"
+
 # GOLANG
 # export GOROOT=/usr/local/go
 export GOPATH=~/go
