@@ -1,0 +1,25 @@
+id = "local.release-badge"
+name = "release-badge"
+version = "0.1.0"
+min_herdr_version = "0.8.0"
+platforms = ["macos", "linux"]
+description = "Sets the $release sidebar token on workspaces of ez release worktrees."
+
+# The ez `release` plugin records branch.<b>.ez-release / ez-release-kind on
+# the worktree's branch; this turns that into a workspace token.
+
+[[startup]]
+command = ["bash", "badge.sh"]
+
+[[events]]
+on = "worktree.created"
+command = ["bash", "badge.sh"]
+
+[[events]]
+on = "worktree.opened"
+command = ["bash", "badge.sh"]
+
+# Cheap (two git config reads) and catches a branch switched under a workspace.
+[[events]]
+on = "workspace.focused"
+command = ["bash", "badge.sh"]

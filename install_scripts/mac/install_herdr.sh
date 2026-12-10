@@ -52,6 +52,11 @@ if ! herdr plugin list 2>/dev/null | grep -q local.git-pane-layout; then
     herdr plugin link "$HOME/dotfiles/dotfiles/herdr/local-plugins/git-pane-layout"
 fi
 
+# Link local release-badge plugin ($release sidebar token for ez release worktrees)
+if ! herdr plugin list 2>/dev/null | grep -q local.release-badge; then
+    herdr plugin link "$HOME/dotfiles/dotfiles/herdr/local-plugins/release-badge"
+fi
+
 # Install herdr-pr-tracker plugin (track PRs from Claude Code sessions).
 # A local clone is linked when present; otherwise the upstream GitHub plugin
 # is installed.

@@ -19,6 +19,11 @@ cwd=$(printf '%s' "$ev" | jq -r '.data.workspace.worktree.checkout_path // .data
 [ -n "$ws" ] && [ -n "$cwd" ] || exit 0
 git -C "$cwd" rev-parse --show-toplevel >/dev/null 2>&1 || exit 0
 
+# A release checkout (ez release plugin, kind=base) is for reading and running
+# the release, not reviewing a change: no git pane there.
+branch=$(git -C "$cwd" symbolic-ref -q --short HEAD 2>/dev/null)
+[ -n "$branch" ] && [ "$(git -C "$cwd" config --get "branch.$branch.ez-release-kind" 2>/dev/null)" = base ] && exit 0
+
 panes_json=$("$H" pane list --workspace "$ws" 2>/dev/null) || exit 0
 
 # Skip if a reviewr pane is already running in this workspace.

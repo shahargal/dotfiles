@@ -1,0 +1,34 @@
+name = "release"
+version = "0.1.0"
+description = "Worktrees for release branches: check out a release itself, or port a feature onto one"
+hooks = ["on_session_create", "on_session_delete", "on_bind"]
+executable = "release-plugin"
+# Runs before git-worktree (priority 0) so it can build release worktrees
+# itself; git-worktree then only checks out the same branch, a no-op. For any
+# other session it answers without touching the path.
+mutates_session_path = true
+priority = 20
+
+# alt-R: pick from the remote branches matching the release prefixes, then
+# create / enter (enter) or delete (ctrl-d) that release's worktree.
+[[binds]]
+key = "alt-R"
+name = "release_open"
+label = "release"
+description = "Open, create or delete a release worktree"
+contexts = ["session"]
+
+# alt-P: port the selected feature session onto a release, as a child session
+# `<feature>--<release>` branched from origin/<release>.
+[[binds]]
+key = "alt-P"
+name = "release_port"
+label = "port"
+description = "Port the selected session onto a release branch"
+contexts = ["session"]
+
+[[config_schema]]
+name = "prefixes"
+type = "string"
+default = "release/"
+description = "Comma-separated branch prefixes that mark release branches. Per repo: git config ez.releasePrefixes"

@@ -55,6 +55,10 @@ A companion Rust binary at `herdr-last-tab/` in the repo root. Provides "last ta
 - `git-pane-layout/` — local herdr plugin (`herdr plugin link`, done by `install_herdr.sh`). On
   `worktree.created`/`worktree.opened` it opens the reviewr pane as a right split and shrinks it to
   `GIT_PANE_PERCENT` (default 30) of the width. `pane resize --amount` is a split-ratio delta.
+- `release-badge/` — local herdr plugin (linked by `install_herdr.sh`). Sets the `$release`
+  workspace token (`rel 1.2` for a release checkout, `→ 1.2` for a feature ported onto one) from the
+  `branch.<b>.ez-release[-kind]` git config written by the ez `release` plugin. git-pane-layout skips
+  release checkouts (`kind=base`).
 - `reviewr/config.toml` — symlinked to `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`;
   sets `auto_open = false` so reviewr's own 50/50 auto-open doesn't race the plugin above.
 

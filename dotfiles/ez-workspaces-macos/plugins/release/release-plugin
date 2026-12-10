@@ -1,0 +1,457 @@
+#!/usr/bin/env bash
+#
+# ez-workspaces plugin: worktrees for release branches.
+#
+# Release branches (origin/<prefix>*) are cut from main and never merged back.
+# Nothing here happens on its own; two binds in the session picker drive it:
+#
+#   alt-R  release_open  pick a remote release branch, then
+#                          enter   create its worktree (on the release branch
+#                                  itself, tracking origin) or enter it
+#                          ctrl-d  delete that worktree
+#   alt-P  release_port  port the selected feature session onto a release:
+#                          a child session `<feature>--<release minus prefix>`
+#                          branched from origin/<release>,
+#                          enter   with the feature's commits cherry-picked
+#                          ctrl-e  empty
+#
+# Prefixes: `git config ez.releasePrefixes` in the repo, else [plugin_settings.
+# release] prefixes, else "release/". Comma-separated.
+#
+# Each release worktree records what it is on its branch, which herdr's
+# release-badge, git-pane-layout and the `prc` PR helper read:
+#   branch.<b>.ez-release       = release/1.2
+#   branch.<b>.ez-release-kind  = base | target
+# plus refs/worktree/reviewr/base-pick, so reviewr diffs against the release.
+#
+# The binds can't create sessions themselves, so they hand the user's shell a
+# post command: this script (as --open / --port) runs fzf and prints the `ez`
+# command to run, which the shell evals through the ez shell function.
+set -euo pipefail
+
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+DEFAULT_PREFIXES="release/"
+FETCH_TTL=60
+
+dbg() {
+    [ -n "${EZ_PLUGIN_DEBUG_LOG:-}" ] || return 0
+    printf '[release] %s\n' "$*" >>"$EZ_PLUGIN_DEBUG_LOG"
+}
+say() { printf 'ez release: %s\n' "$*" >&2; }
+ok() { echo '{"success": true}'; }
+fail() {
+    dbg "error: $1"
+    say "$1"
+    jq -n --arg err "$1" '{success: false, error: $err}'
+}
+
+# One prefix per line.
+release_prefixes() {
+    local repo="$1" global="${2:-}" raw
+    raw=$(git -C "$repo" config --get ez.releasePrefixes 2>/dev/null || true)
+    [ -n "$raw" ] || raw="$global"
+    [ -n "$raw" ] || raw="$DEFAULT_PREFIXES"
+    tr ',' '\n' <<<"$raw" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' || true
+}
+
+# The prefix NAME starts with, if any (prefixes on stdin).
+matching_prefix() {
+    local name="$1" p
+    while IFS= read -r p; do
+        if [ "${name#"$p"}" != "$name" ]; then
+            printf '%s' "$p"
+            return 0
+        fi
+    done
+    return 1
+}
+
+common_dir() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }
+
+# `git fetch --prune origin`, at most once per FETCH_TTL seconds.
+fetch_throttled() {
+    local repo="$1" stamp now last
+    stamp="$(common_dir "$repo")/ez-release/fetch-stamp"
+    mkdir -p "$(dirname "$stamp")"
+    now=$(date +%s)
+    last=$(cat "$stamp" 2>/dev/null || echo 0)
+    if [ $((now - last)) -ge "$FETCH_TTL" ]; then
+        say "fetching origin..."
+        git -C "$repo" fetch --prune --quiet origin 2>/dev/null || say "fetch failed, using cached refs"
+        echo "$now" >"$stamp"
+    fi
+}
+
+# Remote release branches, newest first: "<branch>\t<relative date>".
+list_releases() {
+    local repo="$1" prefixes="$2" p patterns=()
+    while IFS= read -r p; do
+        patterns+=("refs/remotes/origin/${p}*" "refs/remotes/origin/${p}**")
+    done <<<"$prefixes"
+    git -C "$repo" for-each-ref --sort=-committerdate \
+        --format='%(refname:lstrip=3)%09%(committerdate:relative)' "${patterns[@]}" | awk '!seen[$1]++'
+}
+
+worktree_for_branch() {
+    git -C "$1" worktree list --porcelain | awk -v branch="refs/heads/$2" '
+        $1 == "worktree" { path = substr($0, 10) }
+        $1 == "branch" && $2 == branch { print path; exit }
+    '
+}
+
+ez_bin() { printf '%s' "${EZ_BIN:-$(command -v ez || echo ez)}"; }
+
+# `ez -r` takes the repo's registered name, not its path.
+repo_name() { basename "$1"; }
+
+# ez sessions of REPO as JSON (flat).
+sessions_json() { "$(ez_bin)" session list --json --flat -r "$(repo_name "$1")" 2>/dev/null || echo '[]'; }
+
+intent_file() { printf '%s/ez-release/pending/%s.json' "$(common_dir "$1")" "${2//\//%2F}"; }
+
+q() { printf '%q' "$1"; }
+
+# "name\tstate\tdate" lines → aligned, colored picker rows (padding is done
+# before coloring, since column(1) would count the escape codes as width).
+render_rows() {
+    awk -F'\t' '
+        { n[NR] = $1; s[NR] = $2; d[NR] = $3; if (length($1) > w) w = length($1) }
+        END {
+            for (i = 1; i <= NR; i++) {
+                if (s[i] == "open")      st = "\033[32m● open\033[0m"
+                else if (s[i] == "gone") st = "\033[31m✗ gone\033[0m"
+                else                     st = "      "
+                printf "%-" w "s  %s  \033[2m%s\033[0m\n", n[i], st, d[i]
+            }
+        }'
+}
+
+FZF_OPTS=(--height=40% --reverse --no-sort --ansi --prompt='release> ')
+
+# --open REPO GLOBAL_PREFIXES: prints the ez command for the chosen release.
+open_picker() {
+    local repo="$1" prefixes sessions remote rows out key line name
+    prefixes=$(release_prefixes "$repo" "$2")
+    fetch_throttled "$repo"
+    sessions=$(sessions_json "$repo" | jq -r '.[].name')
+    remote=$(list_releases "$repo" "$prefixes")
+
+    rows=$(
+        {
+            while IFS=$'\t' read -r name date; do
+                [ -n "$name" ] || continue
+                if grep -qxF "$name" <<<"$sessions"; then
+                    printf '%s\topen\t%s\n' "$name" "$date"
+                else
+                    printf '%s\t-\t%s\n' "$name" "$date"
+                fi
+            done <<<"$remote"
+            # Release worktrees whose branch is gone from origin: delete candidates.
+            while IFS= read -r name; do
+                [ -n "$name" ] || continue
+                matching_prefix "$name" <<<"$prefixes" >/dev/null || continue
+                cut -f1 <<<"$remote" | grep -qxF "$name" && continue
+                printf '%s\tgone\t%s\n' "$name" "deleted on origin"
+            done <<<"$sessions"
+        } | render_rows
+    )
+    if [ -z "$rows" ]; then
+        say "no remote branches match: $(tr '\n' ' ' <<<"$prefixes")"
+        return 0
+    fi
+
+    out=$(fzf "${FZF_OPTS[@]}" --expect=ctrl-d \
+        --header='enter: create / enter worktree · ctrl-d: delete worktree' <<<"$rows") || return 0
+    key=$(sed -n 1p <<<"$out")
+    line=$(sed -n 2p <<<"$out")
+    name=$(awk '{print $1}' <<<"$line")
+    [ -n "$name" ] || return 0
+
+    local is_open=false
+    grep -qxF "$name" <<<"$sessions" && is_open=true
+
+    if [ "$key" = "ctrl-d" ]; then
+        if [ "$is_open" = true ]; then
+            echo "ez session delete $(q "$name") -r $(q "$(repo_name "$repo")")"
+        else
+            say "$name has no worktree to delete"
+        fi
+        return 0
+    fi
+
+    if [ "$is_open" = true ]; then
+        echo "ez session enter $(q "$name") -r $(q "$(repo_name "$repo")")"
+        return 0
+    fi
+    local other
+    other=$(worktree_for_branch "$repo" "$name")
+    if [ -n "$other" ]; then
+        say "$name is already checked out at $other (git allows one checkout per branch)."
+        say "switch that checkout to another branch, or register it: ez session register $(q "$other") --name $(q "$name") -r $(q "$(repo_name "$repo")")"
+        return 0
+    fi
+    echo "ez session new $(q "$name") -r $(q "$(repo_name "$repo")")"
+}
+
+# --port REPO GLOBAL_PREFIXES FEATURE: prints the ez command for the port.
+port_picker() {
+    local repo="$1" feature="$3" prefixes sessions feature_path source remote out key line rel prefix name
+    prefixes=$(release_prefixes "$repo" "$2")
+    if [ -z "$feature" ]; then
+        say "select the feature session to port first"
+        return 0
+    fi
+    if matching_prefix "$feature" <<<"$prefixes" >/dev/null; then
+        say "$feature is a release checkout; port a feature session instead"
+        return 0
+    fi
+    sessions=$(sessions_json "$repo")
+    if [ "$(jq -r --arg n "$feature" '.[] | select(.name == $n) | .is_default' <<<"$sessions")" = "true" ]; then
+        say "select a feature session, not the repo's default checkout"
+        return 0
+    fi
+    feature_path=$(jq -r --arg n "$feature" '.[] | select(.name == $n) | .path // empty' <<<"$sessions")
+    source=$(git -C "${feature_path:-$repo}" symbolic-ref -q --short HEAD 2>/dev/null || true)
+    [ -n "$source" ] || source="$feature"
+    if ! git -C "$repo" show-ref --verify --quiet "refs/heads/$source"; then
+        say "no local branch $source for $feature"
+        return 0
+    fi
+
+    fetch_throttled "$repo"
+    remote=$(list_releases "$repo" "$prefixes")
+    if [ -z "$remote" ]; then
+        say "no remote branches match: $(tr '\n' ' ' <<<"$prefixes")"
+        return 0
+    fi
+    out=$(column -t -s $'\t' <<<"$remote" | fzf "${FZF_OPTS[@]}" --expect=ctrl-e \
+        --header="port $source → enter: with cherry-pick · ctrl-e: empty branch") || return 0
+    key=$(sed -n 1p <<<"$out")
+    line=$(sed -n 2p <<<"$out")
+    rel=$(awk '{print $1}' <<<"$line")
+    [ -n "$rel" ] || return 0
+
+    prefix=$(matching_prefix "$rel" <<<"$prefixes" || true)
+    name="$feature--${rel#"$prefix"}"
+    if jq -e --arg n "$name" 'any(.[]; .name == $n)' <<<"$sessions" >/dev/null; then
+        echo "ez session enter $(q "$name") -r $(q "$(repo_name "$repo")")"
+        return 0
+    fi
+    if git -C "$repo" show-ref --verify --quiet "refs/heads/$name"; then
+        say "branch $name already exists; delete it (git branch -D $name) or rename the feature"
+        return 0
+    fi
+
+    local pick=true
+    [ "$key" = "ctrl-e" ] && pick=false
+    local f
+    f=$(intent_file "$repo" "$name")
+    mkdir -p "$(dirname "$f")"
+    jq -n --arg rel "$rel" --arg src "$source" --argjson pick "$pick" \
+        '{release: $rel, source: $src, cherry_pick: $pick}' >"$f"
+    echo "ez session new $(q "$name") -p $(q "$feature") -r $(q "$(repo_name "$repo")")"
+}
+
+case "${1:-}" in
+--open)
+    open_picker "$2" "${3:-}"
+    exit 0
+    ;;
+--port)
+    port_picker "$2" "${3:-}" "${4:-}"
+    exit 0
+    ;;
+esac
+
+# ---------------------------------------------------------------- ez hooks --
+
+REQUEST=$(cat)
+HOOK=$(jq -r '.hook' <<<"$REQUEST")
+REPO_PATH=$(jq -r '.repo.path // empty' <<<"$REQUEST")
+IS_GIT=$(jq -r '.repo.is_git // true' <<<"$REQUEST")
+SESSION_NAME=$(jq -r '.session.name // empty' <<<"$REQUEST")
+SESSION_PATH=$(jq -r '.session.path // empty' <<<"$REQUEST")
+IS_DEFAULT=$(jq -r '.session.is_default // false' <<<"$REQUEST")
+PARENT_NAME=$(jq -r '.session.parent_name // empty' <<<"$REQUEST")
+GLOBAL_PREFIXES=$(jq -r '.config.user_config.prefixes // empty' <<<"$REQUEST")
+
+dbg "hook=$HOOK repo=$REPO_PATH session=$SESSION_NAME path=$SESSION_PATH parent=$PARENT_NAME"
+
+if [ "$IS_GIT" = "false" ] || [ -z "$REPO_PATH" ]; then
+    ok
+    exit 0
+fi
+
+# Mark WT as a release worktree of KIND for REL (branch BRANCH).
+record_release() {
+    local wt="$1" branch="$2" kind="$3" rel="$4" blob exclude
+    git -C "$REPO_PATH" config "branch.$branch.ez-release" "$rel"
+    git -C "$REPO_PATH" config "branch.$branch.ez-release-kind" "$kind"
+    blob=$(printf '%s' "$rel" | git -C "$wt" hash-object -w --stdin)
+    git -C "$wt" update-ref refs/worktree/reviewr/base-pick "$blob"
+
+    [ "$kind" = "base" ] || return 0
+    if [ ! -e "$wt/CLAUDE.local.md" ]; then
+        cat >"$wt/CLAUDE.local.md" <<EOF
+# Release checkout: $rel
+
+This worktree is a checkout of the release branch \`$rel\`, tracking \`origin/$rel\`.
+Release branches are cut from main and never merged back, so they drift from it.
+
+- Answer questions about the code as it is on this release, not on main.
+- Don't diff against or compare with main unless asked; the base here is \`origin/$rel\`.
+- Feature work for this release goes in a separate port session, not here.
+EOF
+    fi
+    exclude="$(common_dir "$REPO_PATH")/info/exclude"
+    mkdir -p "$(dirname "$exclude")"
+    grep -qxF 'CLAUDE.local.md' "$exclude" 2>/dev/null || echo 'CLAUDE.local.md' >>"$exclude"
+}
+
+cherry_pick_into() {
+    local wt="$1" source="$2" default_ref mb commits n
+    default_ref=$(git -C "$REPO_PATH" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
+    if ! mb=$(git -C "$REPO_PATH" merge-base "$default_ref" "$source" 2>/dev/null); then
+        say "no merge-base between $source and $default_ref; nothing cherry-picked"
+        return 0
+    fi
+    commits=$(git -C "$REPO_PATH" rev-list --reverse --no-merges "$mb..$source")
+    if [ -z "$commits" ]; then
+        say "$source has no commits beyond $default_ref; nothing cherry-picked"
+        return 0
+    fi
+    n=$(wc -l <<<"$commits" | tr -d ' ')
+    # shellcheck disable=SC2086 # one sha per word
+    if git -C "$wt" -c core.editor=true cherry-pick -x $commits >/dev/null 2>&1; then
+        say "cherry-picked $n commit(s) from $source"
+    else
+        say "cherry-pick of $source stopped on a conflict in $wt"
+        say "resolve it there, then: git cherry-pick --continue   (or --abort)"
+    fi
+}
+
+on_create() {
+    [ "$IS_DEFAULT" = "true" ] && { ok; return; }
+
+    local prefixes kind="" rel="" source="" pick=false intent
+    prefixes=$(release_prefixes "$REPO_PATH" "$GLOBAL_PREFIXES")
+    intent=$(intent_file "$REPO_PATH" "$SESSION_NAME")
+
+    if [ -f "$intent" ]; then
+        kind=target
+        rel=$(jq -r '.release' "$intent")
+        source=$(jq -r '.source // empty' "$intent")
+        pick=$(jq -r '.cherry_pick // false' "$intent")
+        rm -f "$intent"
+    elif matching_prefix "$SESSION_NAME" <<<"$prefixes" >/dev/null; then
+        git -C "$REPO_PATH" fetch --quiet origin "$SESSION_NAME" 2>/dev/null || true
+        if git -C "$REPO_PATH" rev-parse --verify -q "refs/remotes/origin/$SESSION_NAME" >/dev/null; then
+            kind=base
+            rel="$SESSION_NAME"
+        fi
+    elif [ -n "$PARENT_NAME" ] &&
+        [ "$(git -C "$REPO_PATH" config --get "branch.$PARENT_NAME.ez-release-kind" 2>/dev/null)" = "base" ]; then
+        # A plain new session under a release checkout: base it on that release.
+        kind=target
+        rel="$PARENT_NAME"
+    fi
+
+    if [ -z "$kind" ]; then
+        dbg "not a release session"
+        ok
+        return
+    fi
+    dbg "kind=$kind release=$rel source=$source pick=$pick"
+
+    local wt err other
+    wt="${SESSION_PATH:-$(dirname "$REPO_PATH")/.ez/$(basename "$REPO_PATH")/$SESSION_NAME}"
+    mkdir -p "$(dirname "$wt")"
+
+    if [ "$kind" = "base" ]; then
+        if git -C "$REPO_PATH" show-ref --verify --quiet "refs/heads/$rel"; then
+            other=$(worktree_for_branch "$REPO_PATH" "$rel")
+            if [ -n "$other" ]; then
+                fail "$rel is already checked out at $other. Register it with: ez session register '$other' --name '$rel' -r '$(basename "$REPO_PATH")'"
+                return
+            fi
+            if ! err=$(git -C "$REPO_PATH" worktree add "$wt" "$rel" 2>&1); then
+                fail "git worktree add $wt $rel failed: $err"
+                return
+            fi
+            git -C "$wt" branch --quiet --set-upstream-to="origin/$rel" >/dev/null 2>&1 || true
+            git -C "$wt" merge --ff-only --quiet "origin/$rel" >/dev/null 2>&1 ||
+                say "local $rel has diverged from origin/$rel; left as is"
+        elif ! err=$(git -C "$REPO_PATH" worktree add --track -b "$rel" "$wt" "origin/$rel" 2>&1); then
+            fail "git worktree add for origin/$rel failed: $err"
+            return
+        fi
+        record_release "$wt" "$rel" base "$rel"
+    else
+        git -C "$REPO_PATH" fetch --quiet origin "$rel" 2>/dev/null || true
+        if ! git -C "$REPO_PATH" rev-parse --verify -q "refs/remotes/origin/$rel" >/dev/null; then
+            fail "origin/$rel not found"
+            return
+        fi
+        if git -C "$REPO_PATH" show-ref --verify --quiet "refs/heads/$SESSION_NAME"; then
+            fail "branch $SESSION_NAME already exists; delete it or choose another name"
+            return
+        fi
+        if ! err=$(git -C "$REPO_PATH" worktree add --no-track -b "$SESSION_NAME" "$wt" "origin/$rel" 2>&1); then
+            fail "git worktree add for $SESSION_NAME from origin/$rel failed: $err"
+            return
+        fi
+        record_release "$wt" "$SESSION_NAME" target "$rel"
+        [ "$pick" = "true" ] && [ -n "$source" ] && cherry_pick_into "$wt" "$source"
+    fi
+
+    jq -n --arg path "$wt" --arg kind "$kind" --arg rel "$rel" \
+        '{success: true, session_mutations: {path: $path, plugin_state: {release: {kind: $kind, branch: $rel}}}}'
+}
+
+# Base sessions also drop their local release branch once nothing on it is
+# missing from origin. Runs before git-worktree, so the worktree goes first.
+on_delete() {
+    local kind rel="$SESSION_NAME"
+    kind=$(jq -r '.session.plugin_state.release.kind // empty' <<<"$REQUEST")
+    [ -n "$kind" ] || kind=$(git -C "$REPO_PATH" config --get "branch.$rel.ez-release-kind" 2>/dev/null || true)
+    if [ "$kind" != "base" ]; then
+        ok
+        return
+    fi
+    cd "$REPO_PATH"
+    if [ -n "$SESSION_PATH" ] && [ -d "$SESSION_PATH" ]; then
+        git worktree remove --force "$SESSION_PATH" >/dev/null 2>&1 || true
+    fi
+    if git show-ref --verify --quiet "refs/heads/$rel"; then
+        if [ -z "$(git rev-list -n1 "$rel" --not --remotes 2>/dev/null)" ]; then
+            git branch -D --quiet "$rel" >/dev/null 2>&1 && say "deleted local branch $rel"
+        else
+            say "kept local branch $rel: it has commits not on origin"
+        fi
+    fi
+    ok
+}
+
+on_bind() {
+    local name selected mode cmd
+    name=$(jq -r '.bind_context.name // empty' <<<"$REQUEST")
+    selected=$(jq -r '.bind_context.selected_display // .session.name // empty' <<<"$REQUEST")
+    case "$name" in
+    release_open) mode=--open ;;
+    release_port) mode=--port ;;
+    *)
+        ok
+        return
+        ;;
+    esac
+    cmd=$(printf 'eval "$(EZ_BIN=%q %q %s %q %q %q)"' \
+        "${EZ_BIN:-ez}" "$SELF" "$mode" "$REPO_PATH" "$GLOBAL_PREFIXES" "$selected")
+    jq -n --arg cmd "$cmd" '{success: true, accept: true, keep_cwd: true, post_shell_commands: [$cmd]}'
+}
+
+case "$HOOK" in
+on_session_create) on_create ;;
+on_session_delete) on_delete ;;
+on_bind) on_bind ;;
+*) ok ;;
+esac

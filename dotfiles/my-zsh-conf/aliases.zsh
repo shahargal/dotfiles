@@ -81,8 +81,17 @@ unalias gd # Remove ofir zsh framework ghs
 function gd() {
 	git diff $@
 }
+# Release branch recorded by the ez release plugin on the current branch, if any
+function _git_release_branch() {
+	local b
+	b=$(git symbolic-ref -q --short HEAD 2>/dev/null) || return
+	git config --get "branch.$b.ez-release" 2>/dev/null
+}
 function _git_default_branch() {
-	if git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+	local rel
+	if rel=$(_git_release_branch) && [[ -n "$rel" ]]; then
+		echo "origin/$rel"
+	elif git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
 		echo origin/main
 	else
 		echo origin/master
@@ -101,7 +110,15 @@ alias gshowp='git show-patch'
 alias cb='cbranch'
 
 # GitHub
-alias gpc="gh pr create"
+# gh pr create, aimed at the release branch inside an ez release worktree
+function gpc() {
+	local rel
+	if rel=$(_git_release_branch) && [[ -n "$rel" ]]; then
+		gh pr create --base "$rel" "$@"
+	else
+		gh pr create "$@"
+	fi
+}
 alias gpv="gh pr view --web"
 alias gpvc="gh pr view | egrep \"url:\" | head -n 1 | sed \"s/url://g\" | xargs echo -n | toclip"
 alias gpar="gh pr edit --add-reviewer"

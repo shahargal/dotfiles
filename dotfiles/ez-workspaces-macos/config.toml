@@ -51,7 +51,12 @@ enabled = [
     "kv",
     "herdr",
     "rex",
+    "release",
 ]
+
+[plugin_settings.release]
+# Per repo override: git config ez.releasePrefixes "release/,demo/"
+prefixes = "release/"
 
 [plugin_settings.kv]
 repos = "KoalaVim"
