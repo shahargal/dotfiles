@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+#
+# Put the PR status of each ez session's branch in its Rex session label, the
+# Rex counterpart of herdr-pr-tracker's sidebar tokens ($pr_status, $pr_id):
+#
+#   line5/feat-x [rel 1.2]   2 
+#
+# Rex labels take no colour, so the icons (Octicons, no PR number) are plain
+# text. The lookup is the tracker's own (bin/badge.ts, badgeLine).
+#
+#   rex-pr-badges --session SID [--force]   one session (throttled unless --force)
+#   rex-pr-badges --all                     every ez-backed Rex session
+#   rex-pr-badges --watch                   --all every POLL seconds, one instance,
+#                                           exits when the Rex server goes away
+#
+# Run by ../../../rex/init.lua: on session switch, on prefix+p, and to start
+# the watcher. Release checkouts (kind=base) are skipped, as for reviewr.
+set -euo pipefail
+
+DIR=$(cd "$(dirname "$(readlink "${BASH_SOURCE[0]}" || echo "${BASH_SOURCE[0]}")")" && pwd)
+# shellcheck source=rex-lib.sh
+. "$DIR/rex-lib.sh"
+# Run from the Rex server with its own, shorter PATH.
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+EZ_BIN=${EZ_BIN:-$HOME/.cargo/bin/ez}
+TRACKER=${PR_TRACKER_DIR:-$HOME/workspace/personal/herdr-pr-tracker}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/rex-pr-badges
+THROTTLE=${PR_BADGE_THROTTLE:-60}
+POLL=${PR_BADGE_POLL:-120}
+
+mode="" target="" force=false
+while [ $# -gt 0 ]; do
+    case $1 in
+    --session) mode=session target=$2; shift 2 ;;
+    --all) mode=all; shift ;;
+    --watch) mode=watch; shift ;;
+    --force) force=true; shift ;;
+    *) echo "rex-pr-badges: unknown argument $1" >&2; exit 2 ;;
+    esac
+done
+[ -n "$mode" ] || { echo "usage: rex-pr-badges --session SID [--force] | --all | --watch" >&2; exit 2; }
+
+command -v rex >/dev/null 2>&1 || exit 0
+command -v bun >/dev/null 2>&1 || exit 0
+[ -x "$EZ_BIN" ] && [ -f "$TRACKER/bin/badge.ts" ] || exit 0
+mkdir -p "$STATE"
+
+server_up() { rex --autostart=false ls --json </dev/null >/dev/null 2>&1; }
+
+# Throttle: true when SID was refreshed less than THROTTLE seconds ago.
+recent() {
+    local stamp="$STATE/${1//[^A-Za-z0-9_-]/_}" now last
+    now=$(date +%s)
+    last=$(cat "$stamp" 2>/dev/null || echo 0)
+    [ $((now - last)) -lt "$THROTTLE" ] && return 0
+    echo "$now" >"$stamp"
+    return 1
+}
+
+# "SESSION_ID\tPATH\tLABEL" for every Rex session that is an ez session
+# (optionally just $1), excluding release checkouts.
+targets() {
+    local rex_json ez_json
+    rex_json=$(rex --autostart=false ls --json </dev/null 2>/dev/null) || return 0
+    ez_json=$("$EZ_BIN" session list --all --json </dev/null 2>/dev/null) || return 0
+    jq -nr --argjson rex "$rex_json" --argjson ez "$ez_json" --arg only "${1:-}" "$REX_LABEL_MATCH_JQ"'
+        def ez_label($repo): if (.is_default // false) or ((.name // "") == "") then $repo else "\($repo)/\(.name)" end;
+        ($rex.sessions // []) as $rs
+        | $ez[] | .name as $repo | .sessions[]
+        | ez_label($repo) as $l | .path as $p
+        | (.plugin_state.rex_session_id // .plugin_state.rex.rex_session_id // "") as $id
+        | first(($rs[] | select($id != "" and .session_id == $id)),
+                ($rs[] | select(.label | label_matches($l))))
+        | select($only == "" or .session_id == $only)
+        | [.session_id, $p, .label] | @tsv
+    ' | while IFS=$'\t' read -r sid path label; do
+        [ "$(rex_release_info "$path" | cut -f1)" = base ] && continue
+        printf '%s\t%s\t%s\n' "$sid" "$path" "$label"
+    done
+}
+
+refresh() {
+    local list paths badges sid path label badge want
+    list=$(targets "${1:-}")
+    [ -n "$list" ] || return 0
+    paths=()
+    while IFS= read -r path; do paths+=("$path"); done < <(cut -f2 <<<"$list")
+    # One bun process for all of them; it looks the branches up in parallel.
+    badges=$(cd "$TRACKER" && bun bin/badge.ts "${paths[@]}" </dev/null 2>/dev/null) || return 0
+    while IFS=$'\t' read -r sid path label; do
+        badge=$(awk -F'\t' -v p="$path" '$1 == p { print $2; exit }' <<<"$badges")
+        want=$(rex_strip_pr "$label")
+        [ -n "$badge" ] && want="$want$REX_PR_SEP$badge"
+        [ "$want" = "$label" ] && continue
+        rex --autostart=false session rename "$sid" "$want" </dev/null >/dev/null 2>&1 || true
+    done <<<"$list"
+}
+
+case $mode in
+session)
+    if ! $force && recent "$target"; then exit 0; fi
+    refresh "$target"
+    ;;
+all)
+    refresh
+    ;;
+watch)
+    pidfile="$STATE/watch.pid"
+    if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile" 2>/dev/null)" 2>/dev/null; then exit 0; fi
+    rm -f "$pidfile"
+    # noclobber: of two starters racing here, only one writes the pidfile.
+    (set -C; echo $$ >"$pidfile") 2>/dev/null || exit 0
+    trap 'rm -f "$pidfile"' EXIT
+    while server_up; do
+        refresh || true
+        sleep "$POLL"
+    done
+    ;;
+esac

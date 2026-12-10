@@ -24,6 +24,16 @@ rex_release_info() {
     printf '%s\t%s' "$kind" "$rel"
 }
 
+# PR badge (rex-pr-badges): two spaces, then herdr-pr-tracker's status icons
+# (no number), after everything else in the label: "repo/x [rel 1.2]   2 ".
+# Two spaces so it can be told apart from the single-spaced release badge.
+REX_PR_SEP="  "
+
+# The label without its PR badge.
+# rex_strip_pr LABEL
+rex_strip_pr() { printf '%s' "${1%%"$REX_PR_SEP"*}"; }
+
 # jq definition: does a Rex label belong to the ez label $l? Labels may carry
-# a release badge (" [rel 1.2]", " [→ 1.2]") after the base label.
-REX_LABEL_MATCH_JQ='def label_matches($l): . == $l or ((. // "") | startswith($l + " ["));'
+# a release badge (" [rel 1.2]", " [→ 1.2]") and a PR badge ("  ") after
+# the base label.
+REX_LABEL_MATCH_JQ='def label_matches($l): . == $l or ((. // "") | startswith($l + " [") or startswith($l + "  "));'

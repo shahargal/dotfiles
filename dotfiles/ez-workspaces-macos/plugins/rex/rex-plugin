@@ -62,6 +62,9 @@ focus_session() {
                 # (same as the session keys in ../../../rex/init.lua).
                 rex -C "$client" do session.expand session_id="$sid" </dev/null >/dev/null 2>&1 || true
                 rex -C "$client" do session.collapse_others session_id="$sid" </dev/null >/dev/null 2>&1 || true
+                # PR icons in the label (throttled), and the poller behind them.
+                nohup "$DIR/rex-pr-badges" --session "$sid" </dev/null >/dev/null 2>&1 &
+                nohup "$DIR/rex-pr-badges" --watch </dev/null >/dev/null 2>&1 &
                 return 0
             fi
             case $out in
@@ -131,6 +134,21 @@ display_label() {
 
 rex_sessions() { rex ls --json 2>/dev/null || echo '{"sessions":[]}'; }
 
+# Current label of Rex session SID.
+current_label() {
+    rex ls --json </dev/null 2>/dev/null |
+        jq -r --arg id "$1" '.sessions[] | select(.session_id == $id) | .label // empty'
+}
+
+# Rename SID to LABEL, keeping the PR badge rex-pr-badges put after it (the
+# next badge refresh would restore it, but not before it flickers off).
+rename_keeping_pr() {
+    local sid="$1" label="$2" cur
+    cur=$(current_label "$sid")
+    [ "$cur" = "$(rex_strip_pr "$cur")" ] || label="$label${cur#"$(rex_strip_pr "$cur")"}"
+    rex session rename "$sid" "$label" </dev/null >/dev/null 2>&1 || true
+}
+
 # Rex session id for this ez session: the stored id if it still exists,
 # otherwise the first session with the expected label. Empty if none.
 find_session() {
@@ -176,8 +194,8 @@ ensure_session() {
             open_git_pane "$sid"
             sort_later
         fi
-    elif [ "$(rex ls --json </dev/null | jq -r --arg id "$sid" '.sessions[] | select(.session_id == $id) | .label')" != "$label" ]; then
-        rex session rename "$sid" "$label" </dev/null >/dev/null 2>&1 || true
+    elif [ "$(rex_strip_pr "$(current_label "$sid")")" != "$label" ]; then
+        rename_keeping_pr "$sid" "$label"
         sort_later
     fi
     printf '%s' "$sid"
@@ -242,7 +260,7 @@ on_session_rename)
         sid=$(find_session "$(label_for "${old_name:-$SESSION_NAME}")")
         if [ -n "$sid" ] && [ -n "$new_name" ]; then
             dbg "renaming Rex session $sid -> $(display_label "$new_name")"
-            rex session rename "$sid" "$(display_label "$new_name")" </dev/null >/dev/null 2>&1 || true
+            rename_keeping_pr "$sid" "$(display_label "$new_name")"
             sort_later
         fi
     fi

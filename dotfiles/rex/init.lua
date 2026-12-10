@@ -132,11 +132,174 @@ bind(P .. "x", "session.close")
 -- plugin) expands the session you land on and collapses every other one.
 -- Rex reports no "session selected" event, so clicks in the sidebar and the
 -- prefix+w switcher don't do this; prefix+z folds the rest by hand.
+-- PR status icons in session labels (herdr-pr-tracker's $pr_status):
+-- see the ez rex plugin's rex-pr-badges. Refreshed (throttled) on switching
+-- with these keys, now on prefix+shift+p, and every 2 min by a watcher
+-- started here.
+local PR_BADGES = HOME .. "/Library/Application Support/ez/plugins/rex/rex-pr-badges"
+
+-- Run argv in the background. rex.exec.start's process dies with the script,
+-- so detach it through a shell instead.
+local function spawn(argv)
+  local cmd = { "/bin/sh", "-c", 'nohup "$@" >/dev/null 2>&1 </dev/null &', "sh" }
+  for _, a in ipairs(argv) do cmd[#cmd + 1] = a end
+  rex.exec(cmd, { timeout = 5 })
+end
+
+local function refresh_pr_badge(sid, force)
+  local argv = { PR_BADGES, "--session", sid }
+  if force then argv[#argv + 1] = "--force" end
+  spawn(argv)
+  spawn({ PR_BADGES, "--watch" }) -- no-op while one is running
+end
+
 local function show_session(sid)
   rex.client.queue("session.select", { session_id = sid })
   rex.client.queue("session.expand", { session_id = sid })
   rex.client.queue("session.collapse_others", { session_id = sid })
+  refresh_pr_badge(sid)
 end
+
+-- PR tracker pane (herdr-pr-tracker's widget), same keys as herdr:
+--   prefix+p        toggle the pane: a full-height column on the right of the tab
+--   prefix+shift+p  refresh the pane and this session's PR icons
+--   prefix+ctrl+p   switch view (My PRs <-> Awaiting Review), opening the pane
+-- The pane polls GitHub itself; refresh and view are files it reads each tick,
+-- shared with herdr's copy. HERDR_BIN_PATH=false keeps it from touching herdr.
+local PR_TRACKER = HOME .. "/workspace/personal/herdr-pr-tracker"
+local PR_PANE_LABEL = "prs"
+local PR_ENV = {
+  "/usr/bin/env",
+  "PATH=" .. HOME .. "/.bun/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+  "HERDR_BIN_PATH=/usr/bin/false",
+  "PR_TRACKER_NO_OPEN=1",
+}
+
+local function pr_cmd(...)
+  local cmd = {}
+  for _, a in ipairs(PR_ENV) do cmd[#cmd + 1] = a end
+  for _, a in ipairs({ ... }) do cmd[#cmd + 1] = a end
+  return cmd
+end
+
+-- The tiled layer of the window holding block_id, and the PR pane in it.
+local function pr_pane(ctx)
+  local view = rex.call("session.view", { session_id = ctx.session_id })
+  for _, win in ipairs((view and view.windows) or {}) do
+    for _, layer in ipairs(win.layers or {}) do
+      if layer.kind == "tiled" then
+        local mine, pane = false, nil
+        for _, b in ipairs(layer.blocks or {}) do
+          if b.block_id == ctx.block_id then mine = true end
+          if b.label == PR_PANE_LABEL then pane = b.block_id end
+        end
+        if mine then return layer, pane end
+      end
+    end
+  end
+end
+
+-- A block touching the right edge of a layout node.
+local function right_edge_block(node)
+  if node.block_id then return node.block_id end
+  local s = node.split
+  if not s then return nil end
+  return right_edge_block(s.direction == "horizontal" and s.after or s.before)
+end
+
+local function open_pr_pane(ctx, layer)
+  local root = layer.layout or {}
+  local anchor = (root.split and root.split.split_id) or root.block_id
+  local left = right_edge_block(root)
+  if not anchor or not left then return end
+  local res = rex.call("session.new_split", {
+    session_id = ctx.session_id,
+    anchor_id = anchor, -- the whole tab, so the pane spans its full height
+    direction = "horizontal",
+    side = "after",
+    layout = {
+      block = {
+        flavor = "com.superlogical.terminal.shell",
+        label = PR_PANE_LABEL,
+        options = { command = pr_cmd("bun", PR_TRACKER .. "/bin/pane.ts") },
+      },
+    },
+  })
+  -- new_split ignores ratio, and a resize made inside the action is undone
+  -- when it returns, so a detached process resizes the border a moment later.
+  local pane = res and res.block_ids and res.block_ids[1]
+  if pane then
+    local args = string.format(
+      '{"session_id":"%s","before_block_id":"%s","after_block_id":"%s","direction":"horizontal","ratio":0.72}',
+      ctx.session_id, left, pane)
+    spawn({ "/bin/sh", "-c", 'sleep 0.3; exec "$0" --autostart=false api call session.resize_pane "$1"',
+      REX_BIN, args })
+  end
+end
+
+rex.action{
+  name = "pr_pane_toggle",
+  title = "Toggle PR Pane",
+  run = function(ctx)
+    local layer, pane = pr_pane(ctx)
+    if pane then
+      rex.call("block.close", { session_id = ctx.session_id, block_id = pane })
+    elseif layer then
+      open_pr_pane(ctx, layer)
+    end
+    return true
+  end,
+}
+
+rex.action{
+  name = "pr_refresh",
+  title = "Refresh PR Status",
+  run = function(ctx)
+    spawn(pr_cmd("bun", PR_TRACKER .. "/bin/refresh.ts"))
+    refresh_pr_badge(ctx.session_id, true)
+    return true
+  end,
+}
+
+rex.action{
+  name = "pr_view_toggle",
+  title = "Toggle PR View",
+  run = function(ctx)
+    rex.exec(pr_cmd("bun", PR_TRACKER .. "/bin/view.ts"), { timeout = 10 })
+    local layer, pane = pr_pane(ctx)
+    if layer and not pane then open_pr_pane(ctx, layer) end
+    return true
+  end,
+}
+
+-- herdr prefix+g: toggle reviewr (persiyanov.reviewr.toggle) beside this
+-- pane, in the git repo of what it's running, same size as the reviewr split
+-- rex-plugin opens in new ez sessions. A shell script because it needs a
+-- block method (process cwd) that rex.call can't reach.
+local REVIEWR_TOGGLE = [[
+sid=$1 blk=$2 rex=$3
+win=$("$rex" block ls -s "$sid" --json | jq -r --arg b "$blk" '.blocks[] | select(.block_id == $b) | .window_id')
+old=$("$rex" block ls -s "$sid" --json | jq -r --arg w "$win" '.blocks[] | select(.window_id == $w and .label == "reviewr") | .block_id' | head -1)
+if [ -n "$old" ]; then exec "$rex" block close "$old"; fi
+dir=$("$rex" block call -b "$blk" process | jq -r '.foreground.cwd // .child.cwd // empty')
+top=$(git -C "${dir:-$HOME}" rev-parse --show-toplevel 2>/dev/null) || top=${dir:-$HOME}
+exec "$rex" split -s "$sid" -b "$blk" --split=right --ratio 30 --label reviewr -c "$top" -- "$HOME/.local/bin/herdr-reviewr"
+]]
+
+rex.action{
+  name = "reviewr_toggle",
+  title = "Toggle Reviewr",
+  run = function(ctx)
+    spawn({ "/usr/bin/env", "PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+      "/bin/sh", "-c", REVIEWR_TOGGLE, "sh", ctx.session_id, ctx.block_id, REX_BIN })
+    return true
+  end,
+}
+
+bind(P .. "g", "reviewr_toggle")
+bind(P .. "p", "pr_pane_toggle")
+bind(P .. "shift+p", "pr_refresh")
+bind(P .. "ctrl+p", "pr_view_toggle")
 
 local function sessions()
   local res = rex.call("session.list")
