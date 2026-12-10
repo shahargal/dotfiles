@@ -102,6 +102,10 @@
         path: dotfiles/ez-workspaces-macos/plugins/rex/manifest.toml
     ~/Library/Application Support/ez/plugins/rex/rex-plugin:
         path: dotfiles/ez-workspaces-macos/plugins/rex/rex-plugin
+    ~/Library/Application Support/ez/plugins/rex/rex-lib.sh:
+        path: dotfiles/ez-workspaces-macos/plugins/rex/rex-lib.sh
+    ~/Library/Application Support/ez/plugins/rex/rex-sort-sessions:
+        path: dotfiles/ez-workspaces-macos/plugins/rex/rex-sort-sessions
     ~/Library/Application Support/ez/plugins/herdr/manifest.toml:
         path: dotfiles/ez-workspaces-macos/plugins/herdr/manifest.toml
     ~/Library/Application Support/ez/plugins/herdr/herdr-plugin:

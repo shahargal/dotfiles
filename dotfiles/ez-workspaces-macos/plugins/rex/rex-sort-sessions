@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+#
+# Order the Rex sidebar by ez repo: repos alphabetically, and inside each one
+# the default session, then its worktrees alphabetically (each followed by the
+# sessions branched from it, e.g. alt-P ports), then release-base checkouts.
+# Rex sessions that aren't ez sessions keep their relative order at the end.
+#
+# Run in the background by rex-plugin after it creates or renames a session,
+# and by prefix+s in ../../../rex/init.lua. Only moves what is out of place;
+# prints nothing.
+set -euo pipefail
+
+DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=rex-lib.sh
+. "$DIR/rex-lib.sh"
+EZ_BIN=${EZ_BIN:-$HOME/.cargo/bin/ez}
+# Run from the Rex server (prefix+s) with its own, shorter PATH.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+command -v rex >/dev/null 2>&1 || exit 0
+[ -x "$EZ_BIN" ] || exit 0
+
+# One run at a time: wait up to 5s for another, and clear a lock left by a
+# run that was killed.
+lock="${TMPDIR:-/tmp}/rex-sort-sessions.lock"
+find "$lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null || true
+for _ in $(seq 1 50); do
+    mkdir "$lock" 2>/dev/null && break
+    sleep 0.1
+done
+[ -d "$lock" ] || exit 0
+trap 'rmdir "$lock" 2>/dev/null || true' EXIT
+
+rex_json=$(rex --autostart=false session ls --json </dev/null 2>/dev/null) || exit 0
+ez_json=$("$EZ_BIN" session list --all --json </dev/null 2>/dev/null) || exit 0
+
+# Release-base checkouts, by ez session id.
+bases=$(
+    jq -r '.[].sessions[] | select(.is_default | not) | "\(.id)\t\(.path)"' <<<"$ez_json" |
+        while IFS=$'\t' read -r id path; do
+            if [ "$(rex_release_info "$path" | cut -f1)" = base ]; then printf '%s\n' "$id"; fi
+        done | jq -R . | jq -s .
+)
+
+# Moves to apply, as "SESSION_ID\tINDEX" (1-based, in the order to run them).
+moves=$(jq -nr --argjson rex "$rex_json" --argjson ez "$ez_json" --argjson bases "$bases" "
+    $REX_LABEL_MATCH_JQ"'
+    def key: (.name // "") | ascii_downcase;
+    def ez_label($repo): if (.is_default // false) or ((.name // "") == "") then $repo else "\($repo)/\(.name)" end;
+    # sessions branched from $id, each followed by its own
+    def subtree($ss; $id):
+        ($ss | map(select(.parent_id == $id)) | sort_by(key))[] | ., subtree($ss; .id);
+
+    # ez labels in sidebar order
+    [ $ez | sort_by(key)[] | .name as $repo | .sessions as $ss
+      | ($ss | map(select(.is_default // false) | .id)) as $defaults
+      | ($ss | map(.id)) as $ids
+      | ($ss | map(select((.is_default // false) | not)
+                   | select(.parent_id as $p
+                            | $p == null or ($defaults | index($p)) != null
+                              or ($ids | index($p)) == null))
+             | sort_by(key)) as $tops
+      | ( ($ss | map(select(.is_default // false)))[],
+          ($tops | map(select(.id as $i | $bases | index($i) | not)) | .[] | ., subtree($ss; .id)),
+          ($tops | map(select(.id as $i | $bases | index($i))) | .[] | ., subtree($ss; .id))
+        ) | ez_label($repo) ] as $order
+
+    | ($rex.sessions // []) as $rs
+    | ($rs | map(.session_id)) as $cur
+    # first unclaimed Rex session for each ez label
+    | (reduce $order[] as $l ([];
+        . as $taken
+        | ([$rs[] | select(.label | label_matches($l)) | .session_id
+            | select(. as $s | $taken | index($s) | not)][0]) as $m
+        | if $m then . + [$m] else . end)) as $matched
+    | ($matched + [$cur[] | select(. as $s | $matched | index($s) | not)]) as $want
+
+    | reduce range(0; $want | length) as $i ({cur: $cur, moves: []};
+        if .cur[$i] == $want[$i] then .
+        else (.cur | map(select(. != $want[$i]))) as $rest
+          | .cur = $rest[:$i] + [$want[$i]] + $rest[$i:]
+          | .moves += [[$want[$i], ($i + 1)]]
+        end)
+    | .moves[] | @tsv
+')
+
+[ -n "$moves" ] || exit 0
+while IFS=$'\t' read -r sid idx; do
+    rex session move "$sid" --index "$idx" </dev/null >/dev/null 2>&1 || true
+done <<<"$moves"

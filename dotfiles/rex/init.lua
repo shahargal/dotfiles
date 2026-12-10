@@ -128,25 +128,82 @@ end
 bind(P .. "shift+n", "session.new")
 bind(P .. "w", "session.switch")
 bind(P .. "x", "session.close")
-bind("ctrl+,", "session.previous")
-bind("ctrl+.", "session.next")
+-- Sidebar stays folded: switching with these keys (and through the ez rex
+-- plugin) expands the session you land on and collapses every other one.
+-- Rex reports no "session selected" event, so clicks in the sidebar and the
+-- prefix+w switcher don't do this; prefix+z folds the rest by hand.
+local function show_session(sid)
+  rex.client.queue("session.select", { session_id = sid })
+  rex.client.queue("session.expand", { session_id = sid })
+  rex.client.queue("session.collapse_others", { session_id = sid })
+end
+
+local function sessions()
+  local res = rex.call("session.list")
+  return (res and res.sessions) or {}
+end
+
+-- ctrl+, / ctrl+.: previous/next session in sidebar order, wrapping around
+for _, step in ipairs({ { name = "previous", d = -1 }, { name = "next", d = 1 } }) do
+  rex.action{
+    name = "session_" .. step.name .. "_folded",
+    title = "Go to " .. step.name .. " Session",
+    run = function(ctx)
+      local list = sessions()
+      if #list == 0 then return true end
+      local cur = 1
+      for i, s in ipairs(list) do
+        if s.session_id == ctx.session_id then cur = i end
+      end
+      show_session(list[(cur - 1 + step.d) % #list + 1].session_id)
+      return true
+    end,
+  }
+end
+bind("ctrl+,", "session_previous_folded")
+bind("ctrl+.", "session_next_folded")
 
 -- ctrl+1..9: jump to the Nth session (server order = sidebar order)
 for i = 1, 9 do
   rex.action{
     name = "goto_session_" .. i,
     title = "Go to Session " .. i,
-    run = function(ctx)
-      local res = rex.call("session.list")
-      local s = res and res.sessions and res.sessions[i]
-      if s then
-        rex.client.queue("session.select", { session_id = s.session_id })
-      end
+    run = function()
+      local s = sessions()[i]
+      if s then show_session(s.session_id) end
       return true
     end,
   }
   bind("ctrl+" .. i, "goto_session_" .. i)
 end
+
+-- Sidebar: ez sessions are kept grouped by repo (default, worktrees, release
+-- checkouts) by the ez rex plugin's rex-sort-sessions. prefix+s re-sorts, e.g.
+-- after making a session by hand.
+local SORT_SESSIONS = HOME .. "/Library/Application Support/ez/plugins/rex/rex-sort-sessions"
+rex.action{
+  name = "sort_sessions",
+  title = "Sort Sessions by Repo",
+  run = function()
+    rex.exec({ SORT_SESSIONS }, { timeout = 30 })
+    return true
+  end,
+}
+rex.action{
+  name = "expand_all_sessions",
+  title = "Expand All Sessions",
+  run = function()
+    for _, s in ipairs(sessions()) do
+      rex.client.queue("session.expand", { session_id = s.session_id })
+    end
+    return true
+  end,
+}
+bind(P .. "s", "sort_sessions")
+bind(P .. "z", "session.collapse_others")    -- fold every session but this one
+bind(P .. "shift+z", "expand_all_sessions")
+bind(P .. "a", "client.sidebar.activity.toggle")      -- sessions <-> agents
+bind(P .. "shift+a", "client.sidebar.activity.by_priority")
 
 ---------------------------------------------------------------------------
 -- UI / misc

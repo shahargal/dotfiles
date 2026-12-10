@@ -44,6 +44,7 @@ Config and scripts live in `dotfiles/mac/aerospace/`.
 
 - `dotfiles/rex/init.lua` → `~/.config/rex/init.lua`: herdr-parity keybinds, Claude resume rules, ez popups (prefix+e / prefix+shift+e).
 - `dotfiles/ez-workspaces-macos/plugins/rex/rex-plugin`: ez ↔ Rex session mapping. `--open PATH NAME REPO IS_DEFAULT` finds/creates a session and prints its id (for scripts); new sessions get a reviewr split (port of herdr's git-pane-layout) and a release badge in the label (`[rel 1.2]` / `[→ 1.2]`). Lookups match the label without the badge.
+- `rex-sort-sessions` (same dir, helpers in `rex-lib.sh`): orders the sidebar by ez repo (alphabetical; default → worktrees with their children → release bases; non-ez sessions last). `rex-plugin` runs it in the background after creating/renaming a session; `prefix+s` runs it on demand. Rex config can't use `rex.on`, so there is no event daemon. Sidebar keys: `prefix+z` collapse others, `prefix+shift+z` expand all, `prefix+a` / `prefix+shift+a` activity view.
 - `plugins/herdr/herdr-plugin`: ez runs every plugin's `on_session_enter` regardless of `--on-enter`, so the innermost multiplexer wins: inside Rex (`REX_BLOCK` set, no `HERDR_PANE_ID`) the herdr plugin never attaches herdr; alt-h only opens the workspace in the herdr server.
 - Validate with `rex config check` (needs a server/CLI new enough for `rex.set`, API rev ≥ 37).
 

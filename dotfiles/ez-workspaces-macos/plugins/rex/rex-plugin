@@ -14,8 +14,11 @@
 # so the switch happens after the ez picker has closed.
 set -euo pipefail
 
-SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SELF="$DIR/$(basename "${BASH_SOURCE[0]}")"
 APP_ID="com.superlogical.rex"
+# shellcheck source=rex-lib.sh
+. "$DIR/rex-lib.sh"
 
 dbg() {
     [ -n "${EZ_PLUGIN_DEBUG_LOG:-}" ] || return 0
@@ -55,6 +58,10 @@ focus_session() {
         client=$(app_client)
         if [ -n "$client" ]; then
             if out=$(rex -C "$client" do session.select session_id="$sid" </dev/null 2>&1); then
+                # Keep the sidebar folded down to the session just opened
+                # (same as the session keys in ../../../rex/init.lua).
+                rex -C "$client" do session.expand session_id="$sid" </dev/null >/dev/null 2>&1 || true
+                rex -C "$client" do session.collapse_others session_id="$sid" </dev/null >/dev/null 2>&1 || true
                 return 0
             fi
             case $out in
@@ -74,8 +81,8 @@ fi
 
 if [ "${1:-}" = "--open" ]; then
     # rex-plugin --open PATH NAME REPO IS_DEFAULT: find or create the Rex
-    # session for an ez session and print its id. Used by the ez_pick action
-    # in ../../../rex/init.lua, which has no ez hook request to pass.
+    # session for an ez session and print its id, for scripts that have no
+    # ez hook request to pass.
     HOOK="--open"
     SESSION_PATH="$2" SESSION_NAME="$3" REPO_NAME="$4" IS_DEFAULT="${5:-false}"
     STORED_ID="" CLOSE_ON_DELETE=true GIT_PANE=true GIT_PANE_PERCENT=30
@@ -99,25 +106,12 @@ dbg "hook=$HOOK repo=$REPO_NAME session=$SESSION_NAME path=$SESSION_PATH stored=
 
 ok() { echo '{"success": true}'; }
 
-label_for() {
-    local name="$1"
-    if [ "$IS_DEFAULT" = "true" ] || [ -z "$name" ]; then
-        printf '%s' "$REPO_NAME"
-    else
-        printf '%s/%s' "$REPO_NAME" "$name"
-    fi
-}
+label_for() { rex_label "$REPO_NAME" "$1" "$IS_DEFAULT"; }
+release_info() { rex_release_info "$SESSION_PATH"; }
 
-# The ez release plugin's state for the checkout: "<kind>\t<release>", where
-# kind is base (the release branch itself) or target (a feature ported onto
-# it). Empty for an ordinary branch.
-release_info() {
-    local branch rel kind
-    branch=$(git -C "$SESSION_PATH" symbolic-ref -q --short HEAD 2>/dev/null) || return 0
-    rel=$(git -C "$SESSION_PATH" config --get "branch.$branch.ez-release" 2>/dev/null) || return 0
-    kind=$(git -C "$SESSION_PATH" config --get "branch.$branch.ez-release-kind" 2>/dev/null)
-    printf '%s\t%s' "$kind" "$rel"
-}
+# Re-order the sidebar by repo (rex-sort-sessions), without making ez or the
+# caller wait for it.
+sort_later() { "$DIR/rex-sort-sessions" </dev/null >/dev/null 2>&1 & }
 
 # label_for plus the herdr release-badge text: " [rel 1.2]" or " [→ 1.2]".
 # Lookups match on label_for alone (see find_session), so the badge can come
@@ -142,10 +136,10 @@ rex_sessions() { rex ls --json 2>/dev/null || echo '{"sessions":[]}'; }
 find_session() {
     local label="$1" list
     list=$(rex_sessions)
-    jq -r --arg id "$STORED_ID" --arg label "$label" '
+    jq -r --arg id "$STORED_ID" --arg label "$label" "$REX_LABEL_MATCH_JQ"'
         (.sessions // []) as $s
         | ([$s[] | select($id != "" and .session_id == $id)]
-           + [$s[] | select(.label == $label or ((.label // "") | startswith($label + " [")))])
+           + [$s[] | select(.label | label_matches($label))])
         | .[0].session_id // empty
     ' <<<"$list"
 }
@@ -178,9 +172,13 @@ ensure_session() {
         dbg "creating Rex session '$label' in $SESSION_PATH"
         sid=$(rex session new "$label" --cwd "$SESSION_PATH" --json -- "${SHELL:-/bin/zsh}" -l </dev/null |
             jq -r '.session_id // empty')
-        [ -n "$sid" ] && open_git_pane "$sid"
+        if [ -n "$sid" ]; then
+            open_git_pane "$sid"
+            sort_later
+        fi
     elif [ "$(rex ls --json </dev/null | jq -r --arg id "$sid" '.sessions[] | select(.session_id == $id) | .label')" != "$label" ]; then
         rex session rename "$sid" "$label" </dev/null >/dev/null 2>&1 || true
+        sort_later
     fi
     printf '%s' "$sid"
 }
@@ -245,6 +243,7 @@ on_session_rename)
         if [ -n "$sid" ] && [ -n "$new_name" ]; then
             dbg "renaming Rex session $sid -> $(display_label "$new_name")"
             rex session rename "$sid" "$(display_label "$new_name")" </dev/null >/dev/null 2>&1 || true
+            sort_later
         fi
     fi
     ok
@@ -260,7 +259,7 @@ on_attached_sessions)
         echo '{"success": true, "attached_sessions": []}'
         exit 0
     fi
-    jq -n --argjson req "$REQUEST" --argjson rex "$(rex_sessions)" --arg repo "$REPO_NAME" '
+    jq -n --argjson req "$REQUEST" --argjson rex "$(rex_sessions)" --arg repo "$REPO_NAME" "$REX_LABEL_MATCH_JQ"'
         ($rex.sessions // []) as $s
         | ($s | map(.session_id)) as $ids
         | ($s | map(.label)) as $labels
@@ -268,7 +267,7 @@ on_attached_sessions)
             | . as $e
             | (if ($e.is_default // false) or (($e.name // "") == "") then $repo else "\($repo)/\($e.name)" end) as $label
             | select((($e.plugin_state.rex_session_id // "") as $id | $id != "" and ($ids | index($id)) != null)
-                     or any($labels[]; . == $label or ((. // "") | startswith($label + " ["))))
+                     or any($labels[]; label_matches($label)))
             | $e.id ]
         | {success: true, attached_sessions: .}
     '
