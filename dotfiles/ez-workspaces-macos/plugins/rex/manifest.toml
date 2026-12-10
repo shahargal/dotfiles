@@ -27,3 +27,15 @@ name = "close_session_on_delete"
 type = "bool"
 default = true
 description = "Close the Rex session when the ez session is deleted"
+
+[[config_schema]]
+name = "git_pane"
+type = "bool"
+default = true
+description = "Open reviewr as a right split when a Rex session is created (not for release checkouts)"
+
+[[config_schema]]
+name = "git_pane_percent"
+type = "int"
+default = 30
+description = "Width of the reviewr split, in percent"

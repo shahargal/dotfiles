@@ -11,7 +11,11 @@
 -- Inspect:  rex -C <client> keymap   List actions: rex -C <client> actions
 
 local P = "ctrl+b>" -- herdr prefix
-local REX_BIN = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+local HOME = os.getenv("HOME")
+local REX_BIN = HOME .. "/.local/bin/rex" -- follows Rex updates
+
+-- Resume Claude Code (claude --resume <uuid>) when Rex restores a session
+rex.set("resume.trust.claude.dir", { "~/workspace", "~/dotfiles" })
 
 local function bind(key, action, args)
   rex.bind(key, action, args)
@@ -150,7 +154,15 @@ end
 bind("ctrl+m", "client.sidebar.toggle") -- if this eats Enter, switch to P.."m"
 bind(P .. "r", "client.config.reload")
 bind(P .. "space", "pane.go_to")        -- herdr-navigator -> Go to Anything
-bind("alt+c", "client.find.open")       -- no copy mode in Rex; find instead
+bind("alt+c", "pane.copy_mode.enter")   -- herdr copy_mode
+bind(P .. "/", "client.find.open")
+
+-- herdr-last-tab / herdr-navigator jump-back: Rex keeps a focus history
+for _, k in ipairs({ "alt+`", "alt+=", "alt+-", P .. "-" }) do
+  bind(k, "client.navigate.back")
+end
+bind(P .. "=", "client.navigate.forward")
+bind(P .. "u", "session.undo_close")     -- reopen the pane closed last
 
 ---------------------------------------------------------------------------
 -- Popups (floating layers)

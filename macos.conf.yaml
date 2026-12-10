@@ -102,6 +102,10 @@
         path: dotfiles/ez-workspaces-macos/plugins/rex/manifest.toml
     ~/Library/Application Support/ez/plugins/rex/rex-plugin:
         path: dotfiles/ez-workspaces-macos/plugins/rex/rex-plugin
+    ~/Library/Application Support/ez/plugins/herdr/manifest.toml:
+        path: dotfiles/ez-workspaces-macos/plugins/herdr/manifest.toml
+    ~/Library/Application Support/ez/plugins/herdr/herdr-plugin:
+        path: dotfiles/ez-workspaces-macos/plugins/herdr/herdr-plugin
     ~/Library/Application Support/ez/plugins/release/manifest.toml:
         path: dotfiles/ez-workspaces-macos/plugins/release/manifest.toml
     ~/Library/Application Support/ez/plugins/release/release-plugin:

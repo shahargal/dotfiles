@@ -40,6 +40,13 @@ Config and scripts live in `dotfiles/mac/aerospace/`.
 - Prefixes: `git config ez.releasePrefixes "release/,demo/"` per repo, else `[plugin_settings.release] prefixes`.
 - State lives on the branch: `branch.<b>.ez-release` / `ez-release-kind` (base|target) plus reviewr's `refs/worktree/reviewr/base-pick`. herdr's `release-badge`, `git-pane-layout`, and zsh `gpc` / `gdm` read it.
 
+### Rex (terminal multiplexer)
+
+- `dotfiles/rex/init.lua` → `~/.config/rex/init.lua`: herdr-parity keybinds, Claude resume rules, ez popups (prefix+e / prefix+shift+e).
+- `dotfiles/ez-workspaces-macos/plugins/rex/rex-plugin`: ez ↔ Rex session mapping. `--open PATH NAME REPO IS_DEFAULT` finds/creates a session and prints its id (for scripts); new sessions get a reviewr split (port of herdr's git-pane-layout) and a release badge in the label (`[rel 1.2]` / `[→ 1.2]`). Lookups match the label without the badge.
+- `plugins/herdr/herdr-plugin`: ez runs every plugin's `on_session_enter` regardless of `--on-enter`, so the innermost multiplexer wins: inside Rex (`REX_BLOCK` set, no `HERDR_PANE_ID`) the herdr plugin never attaches herdr; alt-h only opens the workspace in the herdr server.
+- Validate with `rex config check` (needs a server/CLI new enough for `rex.set`, API rev ≥ 37).
+
 ### Keybindings
 
 All keybindings are Linux/Hyprland-native. macOS achieves parity via Karabiner translation. See `KEYBINDINGS.md` for the full reference.
