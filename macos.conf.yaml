@@ -80,6 +80,8 @@
         path: dotfiles/hop/config.toml
     ~/.config/herdr:
         path: dotfiles/herdr
+    ~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml:
+        path: dotfiles/herdr/local-plugins/reviewr/config.toml
 
 # --- macOS-specific symlinks ---
 - link:
@@ -95,6 +97,11 @@
         path: dotfiles/mac/borders/bordersrc
     ~/Library/Application Support/ez/config.toml:
         path: dotfiles/ez-workspaces-macos/config.toml
+    # ez skips symlinked plugin dirs, so link the files, not the folder
+    ~/Library/Application Support/ez/plugins/rex/manifest.toml:
+        path: dotfiles/ez-workspaces-macos/plugins/rex/manifest.toml
+    ~/Library/Application Support/ez/plugins/rex/rex-plugin:
+        path: dotfiles/ez-workspaces-macos/plugins/rex/rex-plugin
     ~/Library/Application Support/bottom/bottom.toml:
         path: dotfiles/bottom/bottom.toml
 

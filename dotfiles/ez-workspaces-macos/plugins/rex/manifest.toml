@@ -1,0 +1,29 @@
+name = "rex"
+version = "0.1.0"
+description = "Manages Rex sessions for ez sessions"
+hooks = [
+    "on_session_create",
+    "on_session_delete",
+    "on_session_enter",
+    "on_session_exit",
+    "on_session_rename",
+    "on_bind",
+    "on_attached_sessions",
+]
+executable = "rex-plugin"
+
+# In the session picker: alt-x opens the selected session as a Rex session.
+# Distinct from herdr's alt-h, tmux's alt-a and zellij's alt-z. See the herdr
+# plugin's manifest for the list of keys ez core already takes.
+[[binds]]
+key = "alt-x"
+name = "rex_open"
+label = "rex"
+description = "Open this session as a Rex session"
+contexts = ["session"]
+
+[[config_schema]]
+name = "close_session_on_delete"
+type = "bool"
+default = true
+description = "Close the Rex session when the ez session is deleted"

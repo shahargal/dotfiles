@@ -47,3 +47,32 @@ A companion Rust binary at `herdr-last-tab/` in the repo root. Provides "last ta
 - **Switch** (`herdr-last-tab switch`): focuses the previously active tab. Auto-starts daemon if not running.
 - Installed via `cargo install --path herdr-last-tab`.
 - Started automatically by zsh hook when inside herdr (`HERDR_PANE_ID` is set).
+
+## local-plugins/
+
+`plugins/` is gitignored (herdr-managed), so dotfiles-owned plugin bits live in `local-plugins/`.
+
+- `git-pane-layout/` — local herdr plugin (`herdr plugin link`, done by `install_herdr.sh`). On
+  `worktree.created`/`worktree.opened` it opens the reviewr pane as a right split and shrinks it to
+  `GIT_PANE_PERCENT` (default 30) of the width. `pane resize --amount` is a split-ratio delta.
+- `reviewr/config.toml` — symlinked to `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`;
+  sets `auto_open = false` so reviewr's own 50/50 auto-open doesn't race the plugin above.
+
+## herdr-reviewr (local clone)
+
+`install_herdr.sh` builds and links `~/workspace/personal/herdr-reviewr` (a local clone of
+`ofirgall/herdr-reviewr`, branch `merge-queue-tab`) when it exists, and otherwise installs the
+upstream plugin. The plugin id stays `persiyanov.reviewr`, so `git-pane-layout` and the config
+above keep working. `plugin link` skips the `[[build]]` step: after changing the clone, rebuild with
+`cargo build --release && ./scripts/swap-binary.sh target/release/herdr-reviewr bin/herdr-reviewr`.
+
+The clone adds a **`4 Queue`** tab to the git pane. It appears only while the branch's PR is in a
+GitHub merge queue, or was dropped from or landed through one. It shows the phase (in the header
+chip), position/ETA, the merge group's checks, and the add/remove history.
+
+## herdr-pr-tracker (local clone)
+
+`install_herdr.sh` links `~/workspace/personal/herdr-pr-tracker` (a local clone of
+`ofirgall/herdr-pr-tracker`, on `main`) when it exists, and otherwise installs the upstream plugin
+from GitHub. An abandoned merge-queue view is kept on the clone's local `queue-view` branch; it is
+not used.

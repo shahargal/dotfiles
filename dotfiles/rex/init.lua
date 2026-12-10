@@ -1,0 +1,253 @@
+-- Rex config: mirrors the herdr keybinds in ../herdr/common-config.toml
+--
+-- Syntax cheatsheet:
+--   rex.bind(KEY, ACTION, ARGS?)     ACTION = client action name or rex.action name
+--   key sequences use ">" e.g. "ctrl+b>w"; punctuation is literal ("alt+,")
+--   rex.action{ name=, title=, run=function(ctx) ... end }
+--     ctx has session_id / block_id; rex.client.queue(name, args) performs a
+--     client action, rex.call(method, args) calls the server API.
+--
+-- Validate: rex config check   Apply: rex config reload (or prefix+r)
+-- Inspect:  rex -C <client> keymap   List actions: rex -C <client> actions
+
+local P = "ctrl+b>" -- herdr prefix
+local REX_BIN = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+
+local function bind(key, action, args)
+  rex.bind(key, action, args)
+end
+
+---------------------------------------------------------------------------
+-- Panes
+---------------------------------------------------------------------------
+bind("alt+e", "pane.split.right") -- herdr split_vertical
+bind("alt+o", "pane.split.down")  -- herdr split_horizontal
+bind("alt+w", "pane.close")
+bind("alt+z", "pane.zoom")
+
+local dirs = {
+  { key = "h", arrow = "left",  dir = "left"  },
+  { key = "j", arrow = "down",  dir = "down"  },
+  { key = "k", arrow = "up",    dir = "up"    },
+  { key = "l", arrow = "right", dir = "right" },
+}
+
+for _, d in ipairs(dirs) do
+  -- focus: ctrl+hjkl and alt+arrows
+  bind("ctrl+" .. d.key, "pane.focus", { direction = d.dir })
+  bind("alt+" .. d.arrow, "pane.focus", { direction = d.dir })
+  -- swap: prefix+shift+hjkl (Rex moves the pane rather than swapping)
+  bind(P .. "shift+" .. d.key, "pane.move." .. d.dir)
+  -- resize: prefix+ctrl+hjkl and prefix+ctrl+arrows
+  bind(P .. "ctrl+" .. d.key, "pane.resize", { direction = d.dir, amount = 1 })
+  bind(P .. "ctrl+" .. d.arrow, "pane.resize", { direction = d.dir, amount = 1 })
+end
+
+---------------------------------------------------------------------------
+-- Tabs (Rex windows)
+---------------------------------------------------------------------------
+bind("alt+t", "client.tab.new")
+bind("alt+shift+w", "client.tab.close")
+
+-- Rex's own client.tab.goto/next/previous count tabs across the whole
+-- sidebar, so with one tab per session they jump between sessions. These
+-- stay inside the current session, like herdr's tabs.
+
+-- The session's windows (tabs) in order, and the index of the current one.
+local function session_tabs(ctx)
+  local view = rex.call("session.view", { session_id = ctx.session_id })
+  local wins = (view and view.windows) or {}
+  local cur = 1
+  for i, w in ipairs(wins) do
+    if w.window_id == view.active_window_id then cur = i end
+  end
+  if ctx.block_id then
+    for i, w in ipairs(wins) do
+      for _, b in ipairs(w.blocks or {}) do
+        if b.block_id == ctx.block_id then cur = i end
+      end
+    end
+  end
+  return wins, cur
+end
+
+local function show_tab(ctx, w)
+  rex.call("session.focus_window", { session_id = ctx.session_id, window_id = w.window_id })
+  rex.client.queue("session.select", { session_id = ctx.session_id, window_id = w.window_id })
+end
+
+local function tab_action(name, title, fn)
+  rex.action{ name = name, title = title, run = function(ctx)
+    if not ctx.session_id then return true end
+    local wins, cur = session_tabs(ctx)
+    if #wins > 0 then fn(ctx, wins, cur) end
+    return true
+  end }
+end
+
+tab_action("session_tab_prev", "Previous Tab in Session", function(ctx, wins, cur)
+  show_tab(ctx, wins[(cur - 2) % #wins + 1])
+end)
+tab_action("session_tab_next", "Next Tab in Session", function(ctx, wins, cur)
+  show_tab(ctx, wins[cur % #wins + 1])
+end)
+tab_action("session_tab_move_back", "Move Tab Backward in Session", function(ctx, wins, cur)
+  if cur > 1 then
+    rex.call("session.move_window", { session_id = ctx.session_id,
+      window_id = wins[cur].window_id, before_window_id = wins[cur - 1].window_id })
+  end
+end)
+tab_action("session_tab_move_fwd", "Move Tab Forward in Session", function(ctx, wins, cur)
+  if cur < #wins then
+    -- before the window after next, or to the end
+    local after = wins[cur + 2]
+    rex.call("session.move_window", { session_id = ctx.session_id,
+      window_id = wins[cur].window_id, before_window_id = after and after.window_id or nil })
+  end
+end)
+
+bind("alt+,", "session_tab_prev")
+bind("alt+.", "session_tab_next")
+bind("alt+shift+,", "session_tab_move_back")
+bind("alt+shift+.", "session_tab_move_fwd")
+
+for i = 1, 9 do
+  tab_action("session_tab_" .. i, "Go to Tab " .. i .. " in Session", function(ctx, wins)
+    if wins[i] then show_tab(ctx, wins[i]) end
+  end)
+  bind("alt+" .. i, "session_tab_" .. i)
+end
+
+---------------------------------------------------------------------------
+-- Workspaces (Rex sessions)
+---------------------------------------------------------------------------
+bind(P .. "shift+n", "session.new")
+bind(P .. "w", "session.switch")
+bind(P .. "x", "session.close")
+bind("ctrl+,", "session.previous")
+bind("ctrl+.", "session.next")
+
+-- ctrl+1..9: jump to the Nth session (server order = sidebar order)
+for i = 1, 9 do
+  rex.action{
+    name = "goto_session_" .. i,
+    title = "Go to Session " .. i,
+    run = function(ctx)
+      local res = rex.call("session.list")
+      local s = res and res.sessions and res.sessions[i]
+      if s then
+        rex.client.queue("session.select", { session_id = s.session_id })
+      end
+      return true
+    end,
+  }
+  bind("ctrl+" .. i, "goto_session_" .. i)
+end
+
+---------------------------------------------------------------------------
+-- UI / misc
+---------------------------------------------------------------------------
+bind("ctrl+m", "client.sidebar.toggle") -- if this eats Enter, switch to P.."m"
+bind(P .. "r", "client.config.reload")
+bind(P .. "space", "pane.go_to")        -- herdr-navigator -> Go to Anything
+bind("alt+c", "client.find.open")       -- no copy mode in Rex; find instead
+
+---------------------------------------------------------------------------
+-- Popups (floating layers)
+---------------------------------------------------------------------------
+local function popup(name, title, size, command)
+  rex.action{
+    name = name,
+    title = title,
+    run = function(ctx)
+      local off = (1 - size) / 2
+      rex.call("session.new_layer", {
+        session_id = ctx.session_id,
+        bounds = { off, off, size, size },
+        focus = true,
+        layout = {
+          block = {
+            flavor = "com.superlogical.terminal.shell",
+            label = title,
+            options = { command = command, interactive = true },
+          },
+        },
+      })
+      return true
+    end,
+  }
+end
+
+-- The ez "rex" plugin (../ez-workspaces-macos/plugins/rex) opens or focuses
+-- the picked session as a Rex session; the popup closes when ez exits.
+popup("ez_popup", "ez", 0.8, { "zsh", "-ic", "ez --on-enter rex --on-create rex" })
+popup("ez_all_popup", "ez -a", 0.8, { "zsh", "-ic", "ez -a --on-enter rex --on-create rex" })
+popup("ez_note_popup", "Note", 0.65, { "zsh", "-ic", "ez session note open" })
+bind(P .. "e", "ez_popup")
+bind(P .. "shift+e", "ez_all_popup")
+bind(P .. "n", "ez_note_popup")
+
+---------------------------------------------------------------------------
+-- Edit scrollback in nvim (herdr edit_scrollback, prefix+c)
+---------------------------------------------------------------------------
+rex.action{
+  name = "edit_scrollback",
+  title = "Edit Scrollback in nvim",
+  run = function(ctx)
+    if not ctx.block_id then return true end
+    local file = os.tmpname() .. ".txt"
+    rex.exec{ "sh", "-c",
+      '"$1" capture -s "$2" -b "$3" --trim > "$4"',
+      "sh", REX_BIN, ctx.session_id, ctx.block_id, file }
+    rex.call("session.new_layer", {
+      session_id = ctx.session_id,
+      bounds = { 0, 0, 1, 1 },
+      focus = true,
+      layout = {
+        block = {
+          flavor = "com.superlogical.terminal.shell",
+          label = "scrollback",
+          options = { command = { "nvim", "+", file } },
+        },
+      },
+    })
+    return true
+  end,
+}
+bind(P .. "c", "edit_scrollback")
+
+---------------------------------------------------------------------------
+-- Ghostty parity: custom key sequences from ../ghostty/config(.macos)
+-- Rex doesn't read Ghostty's config, so type the same bytes into the pane.
+---------------------------------------------------------------------------
+local function send_seq(name, key, data)
+  rex.action{
+    name = name,
+    title = "Send " .. key,
+    run = function(ctx)
+      if ctx.block_id then
+        rex.block.call("com.superlogical.terminal", "write",
+          { block_id = ctx.block_id, data = data })
+      end
+      return true
+    end,
+  }
+  bind(key, name)
+end
+
+send_seq("seq_shift_enter",    "shift+enter",     "\27[13;2u")
+send_seq("seq_ctrl_enter",     "ctrl+enter",      "\27[13;5u")
+send_seq("seq_ctrl_tab",       "ctrl+tab",        "\27[27;5;9~")
+send_seq("seq_ctrl_shift_tab", "ctrl+shift+tab",  "\27[27;6;9~")
+send_seq("seq_ctrl_semicolon", "ctrl+;",          "\27;")
+send_seq("seq_shift_space",    "shift+space",     "\27[27;2;32~")
+send_seq("seq_ctrl_0",         "ctrl+0",          "\27[48;5u")
+send_seq("seq_ctrl_left",      "ctrl+left",       "\27[1;5D")
+send_seq("seq_ctrl_right",     "ctrl+right",      "\27[1;5C")
+-- Karabiner sends F18 for ctrl+space and F17 for ctrl+shift+space
+send_seq("seq_ctrl_space",       "f18",           "\27[32;5u")
+send_seq("seq_ctrl_shift_space", "f17",           "\27[27;6;32~")
+
+bind("ctrl+shift+enter", "client.window.fullscreen.toggle")
+bind("cmd+f5", "client.font.reset")
+bind("cmd+f6", "client.config.reload")

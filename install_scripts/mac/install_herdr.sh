@@ -30,13 +30,38 @@ if ! herdr plugin list 2>/dev/null | grep -q herdr-navigator; then
     herdr plugin install ofirgall/herdr-navigator --yes
 fi
 
-# Install herdr-reviewr plugin (review agent diffs)
-if ! herdr plugin list 2>/dev/null | grep -q persiyanov.reviewr; then
+# Install herdr-reviewr plugin (review agent diffs).
+# A local clone (with the merge-queue tab) is built and linked when present;
+# `plugin link` skips the manifest's build step, so the binary is built here.
+REVIEWR_CLONE="$HOME/workspace/personal/herdr-reviewr"
+if [ -d "$REVIEWR_CLONE" ]; then
+    if [ ! -x "$REVIEWR_CLONE/bin/herdr-reviewr" ]; then
+        (cd "$REVIEWR_CLONE" && cargo build --release && mkdir -p bin \
+            && ./scripts/swap-binary.sh target/release/herdr-reviewr bin/herdr-reviewr)
+    fi
+    if ! herdr plugin list 2>/dev/null | grep -q "persiyanov.reviewr.*local:"; then
+        herdr plugin uninstall persiyanov.reviewr >/dev/null 2>&1 || true
+        herdr plugin link "$REVIEWR_CLONE"
+    fi
+elif ! herdr plugin list 2>/dev/null | grep -q persiyanov.reviewr; then
     herdr plugin install ofirgall/herdr-reviewr --yes
 fi
 
-# Install herdr-pr-tracker plugin (track PRs from Claude Code sessions)
-if ! herdr plugin list 2>/dev/null | grep -q herdr-pr-tracker; then
+# Link local git-pane-layout plugin (auto-opens reviewr at a narrower width)
+if ! herdr plugin list 2>/dev/null | grep -q local.git-pane-layout; then
+    herdr plugin link "$HOME/dotfiles/dotfiles/herdr/local-plugins/git-pane-layout"
+fi
+
+# Install herdr-pr-tracker plugin (track PRs from Claude Code sessions).
+# A local clone is linked when present; otherwise the upstream GitHub plugin
+# is installed.
+PR_TRACKER_CLONE="$HOME/workspace/personal/herdr-pr-tracker"
+if [ -d "$PR_TRACKER_CLONE" ]; then
+    if ! herdr plugin list 2>/dev/null | grep -q "herdr-pr-tracker.*local:"; then
+        herdr plugin uninstall herdr-pr-tracker >/dev/null 2>&1 || true
+        herdr plugin link "$PR_TRACKER_CLONE"
+    fi
+elif ! herdr plugin list 2>/dev/null | grep -q herdr-pr-tracker; then
     herdr plugin install ofirgall/herdr-pr-tracker --yes
 fi
 

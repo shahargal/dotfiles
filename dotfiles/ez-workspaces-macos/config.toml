@@ -50,6 +50,7 @@ enabled = [
     "cursor-trusted-workspace",
     "kv",
     "herdr",
+    "rex",
 ]
 
 [plugin_settings.kv]

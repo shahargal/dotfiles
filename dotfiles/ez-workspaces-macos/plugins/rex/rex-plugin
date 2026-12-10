@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+#
+# ez-workspaces plugin: maps an ez session onto a Rex session.
+#
+# Same division of labour as the herdr plugin next to it in ez's plugin dir:
+# ez owns worktrees (git-worktree plugin runs first), this only opens, focuses,
+# renames and closes Rex sessions.
+#
+# Mapping: Rex reports no working directory for a session, so the link is the
+# Rex session id stored in ez's plugin_state, with the session label as a
+# fallback. Label: "<repo>" for the default session, "<repo>/<name>" otherwise.
+#
+# Also invoked as `rex-plugin --focus SESSION_ID` from the post shell command,
+# so the switch happens after the ez picker has closed.
+set -euo pipefail
+
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+APP_ID="com.superlogical.rex"
+
+dbg() {
+    [ -n "${EZ_PLUGIN_DEBUG_LOG:-}" ] || return 0
+    printf '[rex] %s\n' "$*" >>"$EZ_PLUGIN_DEBUG_LOG"
+}
+
+rex_available() { command -v rex >/dev/null 2>&1; }
+
+# Never autostart a server from ez: no server means Rex isn't in use.
+server_running() { rex --autostart=false ls --json >/dev/null 2>&1; }
+
+guard() {
+    if ! rex_available; then
+        dbg "rex not on PATH, skipping"
+        return 1
+    fi
+    if ! server_running; then
+        dbg "no Rex server running, skipping"
+        return 1
+    fi
+    return 0
+}
+
+# The connected app client. Stale clients linger as "connection lost", which
+# makes rex's own default choice ambiguous, so pick one explicitly.
+app_client() {
+    rex client ls --json 2>/dev/null |
+        jq -r '[.clients[] | select(.info.kind == "app" and .connection_state == "connected")] | .[0].client_id // empty'
+}
+
+# Switch the Rex app to SESSION_ID, bringing it to the front when ez ran
+# outside Rex. Opens a window if the app has none to act in.
+focus_session() {
+    local sid="$1" client i out
+    [ -n "${REX_SESSION:-}" ] || open -b "$APP_ID"
+    for i in $(seq 1 40); do
+        client=$(app_client)
+        if [ -n "$client" ]; then
+            if out=$(rex -C "$client" do session.select session_id="$sid" </dev/null 2>&1); then
+                return 0
+            fi
+            case $out in
+            *"no window"*) rex -C "$client" do client.window.new </dev/null >/dev/null 2>&1 || true ;;
+            esac
+        fi
+        sleep 0.25
+    done
+    echo "ez rex plugin: could not switch Rex to $sid: ${out:-no app client}" >&2
+    return 1
+}
+
+if [ "${1:-}" = "--focus" ]; then
+    focus_session "$2"
+    exit $?
+fi
+
+REQUEST=$(cat)
+HOOK=$(jq -r '.hook' <<<"$REQUEST")
+REPO_PATH=$(jq -r '.repo.path // empty' <<<"$REQUEST")
+REPO_NAME=$(jq -r '.repo.name // empty' <<<"$REQUEST")
+[ -n "$REPO_NAME" ] || REPO_NAME=$(basename "$REPO_PATH")
+SESSION_NAME=$(jq -r '.session.name // empty' <<<"$REQUEST")
+SESSION_PATH=$(jq -r '.session.path // .repo.path' <<<"$REQUEST")
+IS_DEFAULT=$(jq -r '.session.is_default // false' <<<"$REQUEST")
+STORED_ID=$(jq -r '.session.plugin_state.rex_session_id // .session.plugin_state.rex.rex_session_id // empty' <<<"$REQUEST")
+CLOSE_ON_DELETE=$(jq -r '.config.user_config.close_session_on_delete // "true"' <<<"$REQUEST")
+
+dbg "hook=$HOOK repo=$REPO_NAME session=$SESSION_NAME path=$SESSION_PATH stored=$STORED_ID"
+
+ok() { echo '{"success": true}'; }
+
+label_for() {
+    local name="$1"
+    if [ "$IS_DEFAULT" = "true" ] || [ -z "$name" ]; then
+        printf '%s' "$REPO_NAME"
+    else
+        printf '%s/%s' "$REPO_NAME" "$name"
+    fi
+}
+
+rex_sessions() { rex ls --json 2>/dev/null || echo '{"sessions":[]}'; }
+
+# Rex session id for this ez session: the stored id if it still exists,
+# otherwise the first session with the expected label. Empty if none.
+find_session() {
+    local label="$1" list
+    list=$(rex_sessions)
+    jq -r --arg id "$STORED_ID" --arg label "$label" '
+        (.sessions // []) as $s
+        | ([$s[] | select($id != "" and .session_id == $id)] + [$s[] | select(.label == $label)])
+        | .[0].session_id // empty
+    ' <<<"$list"
+}
+
+# Find or create, print the id. A login shell is given explicitly: Rex's
+# default shell goes through login(1), which ignores --cwd and starts in ~.
+ensure_session() {
+    local label sid
+    label=$(label_for "$SESSION_NAME")
+    sid=$(find_session "$label")
+    if [ -z "$sid" ]; then
+        dbg "creating Rex session '$label' in $SESSION_PATH"
+        sid=$(rex session new "$label" --cwd "$SESSION_PATH" --json -- "${SHELL:-/bin/zsh}" -l </dev/null |
+            jq -r '.session_id // empty')
+    fi
+    printf '%s' "$sid"
+}
+
+state_json() { jq -n --arg id "$1" '{plugin_state: {rex_session_id: $id}}'; }
+
+open_reply() {
+    local extra="$1" sid cmd
+    sid=$(ensure_session)
+    if [ -z "$sid" ]; then
+        dbg "could not create a Rex session"
+        ok
+        return
+    fi
+    cmd=$(printf '%q --focus %q' "$SELF" "$sid")
+    jq -n --arg cmd "$cmd" --argjson state "$(state_json "$sid")" --argjson extra "$extra" \
+        '{success: true, post_shell_commands: [$cmd], session_mutations: $state} + $extra'
+}
+
+case "$HOOK" in
+on_session_create)
+    # Opening belongs to on_session_enter, so creating a session from the
+    # picker doesn't steal focus (same choice as the herdr plugin).
+    ok
+    ;;
+
+on_session_enter)
+    # ez runs every enabled plugin's on_session_enter, whatever --on-enter
+    # says, so acting here would open Rex sessions while using herdr. Opening
+    # is done by the bind instead: `ez --on-enter rex`, or alt-x in the picker.
+    ok
+    ;;
+
+on_bind)
+    # keep_cwd: focus moves to the Rex session, the shell that ran ez stays put.
+    if guard; then open_reply '{"accept": true, "keep_cwd": true}'; else ok; fi
+    ;;
+
+on_session_delete)
+    if [ "$CLOSE_ON_DELETE" = "true" ] && guard; then
+        sid=$(find_session "$(label_for "$SESSION_NAME")")
+        if [ -n "$sid" ]; then
+            dbg "killing Rex session $sid"
+            rex session kill "$sid" </dev/null >/dev/null 2>&1 || true
+        fi
+    fi
+    ok
+    ;;
+
+on_session_rename)
+    if guard; then
+        old_name=$(jq -r '.rename_context.old_name // empty' <<<"$REQUEST")
+        new_name=$(jq -r '.rename_context.new_name // empty' <<<"$REQUEST")
+        sid=$(find_session "$(label_for "${old_name:-$SESSION_NAME}")")
+        if [ -n "$sid" ] && [ -n "$new_name" ]; then
+            dbg "renaming Rex session $sid -> $(label_for "$new_name")"
+            rex session rename "$sid" "$(label_for "$new_name")" </dev/null >/dev/null 2>&1 || true
+        fi
+    fi
+    ok
+    ;;
+
+on_session_exit)
+    # Rex sessions keep running when you leave them, like herdr workspaces.
+    ok
+    ;;
+
+on_attached_sessions)
+    if ! guard; then
+        echo '{"success": true, "attached_sessions": []}'
+        exit 0
+    fi
+    jq -n --argjson req "$REQUEST" --argjson rex "$(rex_sessions)" --arg repo "$REPO_NAME" '
+        ($rex.sessions // []) as $s
+        | ($s | map(.session_id)) as $ids
+        | ($s | map(.label)) as $labels
+        | [ $req.sessions[]?
+            | . as $e
+            | (if ($e.is_default // false) or (($e.name // "") == "") then $repo else "\($repo)/\($e.name)" end) as $label
+            | select((($e.plugin_state.rex_session_id // "") as $id | $id != "" and ($ids | index($id)) != null)
+                     or ($labels | index($label)) != null)
+            | $e.id ]
+        | {success: true, attached_sessions: .}
+    '
+    ;;
+
+*)
+    ok
+    ;;
+esac

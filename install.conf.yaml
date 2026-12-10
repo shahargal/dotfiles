@@ -63,6 +63,8 @@
         path: dotfiles/ftdv/config.yaml
     ~/.config/ghostty:
         path: dotfiles/ghostty
+    ~/.config/rex/init.lua:
+        path: dotfiles/rex/init.lua
     ~/.config/ez/config.toml:
         path: dotfiles/ez-workspaces/config.toml
     ~/.config/vdesk-collapser/config.toml:
