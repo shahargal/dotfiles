@@ -49,6 +49,7 @@ Config and scripts live in `dotfiles/mac/aerospace/`.
 - Reviewr (init.lua): prefix+g toggles `herdr-reviewr` (label `reviewr`) beside the focused pane, in the git root of its foreground process's cwd (`rex block call process`), like herdr's `persiyanov.reviewr.toggle`.
 - PR pane (init.lua, same keys as herdr): prefix+p toggles the tracker's `bin/pane.ts` as a full-height right column (label `prs`; resized by a detached `rex api call` because in-action resizes are undone), prefix+shift+p refresh, prefix+ctrl+p switch view. Runs with `HERDR_BIN_PATH=/usr/bin/false` and `PR_TRACKER_NO_OPEN=1` so it never touches herdr; refresh/view state files are shared with herdr's copy.
 - `plugins/herdr/herdr-plugin`: ez runs every plugin's `on_session_enter` regardless of `--on-enter`, so the innermost multiplexer wins: inside Rex (`REX_BLOCK` set, no `HERDR_PANE_ID`) the herdr plugin never attaches herdr; alt-h only opens the workspace in the herdr server.
+- Themes: `dotfiles/rex/themes/Catppuccin {Mocha,Latte}` (Ghostty format, from catppuccin/ghostty). Rex stores imported themes in app prefs, not files, so on a new machine run `rex do client.theme.import path=<abs path>` for each, then `rex do client.setting.themes.dark.palette value="Catppuccin Mocha"` / `...light.palette value="Catppuccin Latte"`.
 - Validate with `rex config check` (needs a server/CLI new enough for `rex.set`, API rev ≥ 37).
 
 ### Keybindings
