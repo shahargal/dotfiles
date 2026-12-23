@@ -31,3 +31,10 @@ The agents-status config SHALL live at `dotfiles/agents-status-config.toml` (sym
 #### Scenario: Notification routing
 - **WHEN** an agent event fires on macOS
 - **THEN** agents-status SHALL notify via `notify-macos` and update the SketchyBar statusbar widget
+
+### Requirement: Grok resume in Rex
+On macOS, Grok's resume command SHALL be reported to Rex with OSC 7577 by `dotfiles/grok/rex-resume.sh`, registered on SessionStart and UserPromptSubmit by `dotfiles/grok/hooks/rex.json` (symlinked to `~/.grok/hooks/rex.json`) and trusted by the `grok` rule in `dotfiles/rex/init.lua`. `install_scripts/mac/install_grok_hooks.sh` SHALL stop Grok from loading Cursor's hooks.
+
+#### Scenario: Rex restores a Grok pane
+- **WHEN** Rex restarts while Grok is running in a pane
+- **THEN** Rex SHALL be able to run `grok --resume <session id>` for the session last used in that pane

@@ -17,6 +17,12 @@ local REX_BIN = HOME .. "/.local/bin/rex" -- follows Rex updates
 -- Resume Claude Code (claude --resume <uuid>) when Rex restores a session
 rex.set("resume.trust.claude.dir", { "~/workspace", "~/dotfiles" })
 
+-- Grok reports its status itself but not its resume command;
+-- ~/.grok/rex-resume.sh reports `grok --resume <session id>` from Grok's hooks.
+rex.set("resume.trust.grok", {
+  command = { "grok", "--resume", rex.match.uuid },
+})
+
 local function bind(key, action, args)
   rex.bind(key, action, args)
 end

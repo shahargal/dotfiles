@@ -66,6 +66,10 @@
         path: dotfiles/claude/statusline-command.sh
     ~/.cursor/statusline.sh:
         path: dotfiles/cursor/statusline.sh
+    ~/.grok/rex-resume.sh:
+        path: dotfiles/grok/rex-resume.sh
+    ~/.grok/hooks/rex.json:
+        path: dotfiles/grok/hooks/rex.json
     ~/.config/cursor-cli-wrapper/config.toml:
         path: dotfiles/cursor-cli-wrapper.toml
     ~/agents-status:
@@ -125,6 +129,7 @@
 
 - shell:
     - [install_scripts/mac/install_agents_status.sh, Installing agents-status]
+    - [install_scripts/mac/install_grok_hooks.sh, Keeping Cursor hooks out of Grok]
     - [touch -h ~/.config/karabiner/karabiner.json, Triggering Karabiner reload]
     - [ln -sf config.macos dotfiles/ghostty/config.platform, Setting Ghostty platform config]
     - [ln -sf theme-dark-config.toml dotfiles/herdr/theme-config.toml, Setting herdr theme to dark]
