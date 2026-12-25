@@ -1,0 +1,13 @@
+schema = 1
+name = "sketchybar"
+description = "Menu bar for tiling mode. scripts/mac/toggle-wm.sh starts and stops it"
+bin = "sketchybar"
+providers_only = true
+
+[providers.brew]
+name = "sketchybar"
+tap  = "FelixKratz/formulae"
+
+[[files]]
+src = "sketchybar"
+dst = "~/.config/sketchybar"

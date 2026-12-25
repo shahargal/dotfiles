@@ -1,0 +1,12 @@
+schema = 1
+name = "caskaydia-cove-nerd-font"
+description = "Font"
+providers_only = true
+
+[providers.brew]
+name = "font-caskaydia-cove-nerd-font"
+cask = true
+
+# Without the italic files, so that italics fall back to a slanted regular.
+[hooks]
+post_install = 'rm -f "$HOME"/Library/Fonts/Caskaydia*Italic*'

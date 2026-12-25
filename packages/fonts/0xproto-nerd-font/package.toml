@@ -1,0 +1,8 @@
+schema = 1
+name = "0xproto-nerd-font"
+description = "Font"
+providers_only = true
+
+[providers.brew]
+name = "font-0xproto-nerd-font"
+cask = true

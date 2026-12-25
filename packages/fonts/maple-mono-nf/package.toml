@@ -1,0 +1,8 @@
+schema = 1
+name = "maple-mono-nf"
+description = "Font"
+providers_only = true
+
+[providers.brew]
+name = "font-maple-mono-nf"
+cask = true

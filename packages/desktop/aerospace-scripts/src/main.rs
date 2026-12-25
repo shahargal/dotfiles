@@ -212,7 +212,7 @@ fn close(conn: &mut Connection) {
     let h = home();
     let _ = Command::new("bash").arg("-c")
         .arg(format!(
-            "sleep 1 && rm -f {CLOSE_REVERT} && {h}/dotfiles/dotfiles/mac/aerospace/on-window-detected.sh"
+            "sleep 1 && rm -f {CLOSE_REVERT} && {h}/.config/aerospace/scripts/on-window-detected.sh"
         ))
         .spawn();
 }
@@ -563,7 +563,7 @@ fn move_all_windows_to_group(conn: &mut Connection, target: Option<&str>) {
     switch_group(conn, target);
 
     let h = home();
-    let _ = Command::new(format!("{h}/dotfiles/dotfiles/mac/aerospace/on-window-detected.sh"))
+    let _ = Command::new(format!("{h}/.config/aerospace/scripts/on-window-detected.sh"))
         .spawn();
 }
 
@@ -681,7 +681,7 @@ fn on_workspace_change(conn: &mut Connection) {
         }
 
         let h = home();
-        let _ = Command::new(format!("{h}/dotfiles/dotfiles/mac/aerospace/on-window-detected.sh")).status();
+        let _ = Command::new(format!("{h}/.config/aerospace/scripts/on-window-detected.sh")).status();
         return;
     }
 

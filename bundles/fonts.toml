@@ -2,4 +2,12 @@ schema = 1
 description = "Fonts"
 
 packages = [
+  "0xproto-nerd-font",
+  "caskaydia-cove-nerd-font",
+  "commit-mono-nerd-font",
+  "iosevka-term-nerd-font",
+  "jetbrains-mono-nerd-font",
+  "maple-mono-nf",
+  "recursive-mono-nerd-font",
+  "ubuntu-mono-nerd-font",
 ]

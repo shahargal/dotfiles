@@ -1,0 +1,11 @@
+schema = 1
+name = "aerospace-scripts"
+description = "Rust binary that talks to AeroSpace over its socket, built from this folder"
+providers_only = true
+requires = ["rust"]
+
+[providers.script]
+check       = 'bash "$DOTS_ROOT/lib/build-local.sh" check aerospace-scripts'
+install     = 'bash "$DOTS_ROOT/lib/build-local.sh" install aerospace-scripts "make install"'
+versionless = true
+timeout     = "20m"

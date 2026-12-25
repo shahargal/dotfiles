@@ -1,0 +1,12 @@
+schema = 1
+name = "linearmouse"
+description = "Mouse settings"
+providers_only = true
+
+[providers.brew]
+name = "linearmouse"
+cask = true
+
+[[files]]
+src = "linearmouse.json"
+dst = "~/.config/linearmouse/linearmouse.json"

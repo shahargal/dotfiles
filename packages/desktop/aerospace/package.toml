@@ -1,0 +1,22 @@
+schema = 1
+name = "aerospace"
+description = "Tiling window manager; its helper scripts are in ~/.config/aerospace/scripts"
+bin = "aerospace"
+providers_only = true
+requires = ["aerospace-scripts", "aerospace-switcher"]
+
+[providers.brew]
+cask = true
+tap  = "nikitabobko/tap"
+
+[[files]]
+src = "aerospace.toml"
+dst = "~/.aerospace.toml"
+
+[[files]]
+src = "scripts"
+dst = "~/.config/aerospace/scripts"
+
+# AeroSpace does not notice that the link points somewhere else. It may not be running (vanilla mode).
+[hooks]
+post_files = "aerospace reload-config || true"

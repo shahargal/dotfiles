@@ -1,0 +1,13 @@
+schema = 1
+name = "borders"
+description = "Window borders for tiling mode. scripts/mac/toggle-wm.sh starts and stops it"
+bin = "borders"
+providers_only = true
+
+[providers.brew]
+name = "borders"
+tap  = "FelixKratz/formulae"
+
+[[files]]
+src = "bordersrc"
+dst = "~/.config/borders/bordersrc"

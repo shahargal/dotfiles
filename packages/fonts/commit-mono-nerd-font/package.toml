@@ -1,0 +1,8 @@
+schema = 1
+name = "commit-mono-nerd-font"
+description = "Font"
+providers_only = true
+
+[providers.brew]
+name = "font-commit-mono-nerd-font"
+cask = true

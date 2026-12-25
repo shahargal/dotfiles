@@ -2,4 +2,12 @@ schema = 1
 description = "macOS apps and settings"
 
 packages = [
+  "aerospace",
+  "aerospace-scripts",
+  "aerospace-switcher",
+  "sketchybar",
+  "borders",
+  "karabiner",
+  "linearmouse",
+  "betterdisplay",
 ]

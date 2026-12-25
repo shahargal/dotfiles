@@ -1,0 +1,16 @@
+schema = 1
+name = "karabiner"
+description = "Keyboard remapper"
+providers_only = true
+
+[providers.brew]
+name = "karabiner-elements"
+cask = true
+
+[[files]]
+src = "karabiner.json"
+dst = "~/.config/karabiner/karabiner.json"
+
+# Karabiner only reloads when the link itself changes.
+[hooks]
+post_files = 'touch -h "$HOME/.config/karabiner/karabiner.json"'

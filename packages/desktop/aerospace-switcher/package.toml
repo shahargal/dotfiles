@@ -1,0 +1,10 @@
+schema = 1
+name = "aerospace-switcher"
+description = "Window switcher with thumbnails (ctrl-tab in tiling mode), built from this folder"
+providers_only = true
+
+[providers.script]
+check       = 'bash "$DOTS_ROOT/lib/build-local.sh" check aerospace-switcher'
+install     = 'bash "$DOTS_ROOT/lib/build-local.sh" install aerospace-switcher "make install"'
+versionless = true
+timeout     = "20m"

@@ -1,0 +1,8 @@
+schema = 1
+name = "ubuntu-mono-nerd-font"
+description = "Font"
+providers_only = true
+
+[providers.brew]
+name = "font-ubuntu-mono-nerd-font"
+cask = true
