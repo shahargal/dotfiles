@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: LinearMouse on macOS
-The system SHALL use LinearMouse on macOS to control trackpad and mouse behavior. The config SHALL live at `dotfiles/mac/linearmouse/linearmouse.json` (symlinked to `~/.config/linearmouse/linearmouse.json`). LinearMouse SHALL be installed via `install_scripts/mac/install_linearmouse.sh`.
+The system SHALL use LinearMouse on macOS to control trackpad and mouse behavior. The config SHALL live at `packages/desktop/linearmouse/linearmouse.json` (symlinked to `~/.config/linearmouse/linearmouse.json`). LinearMouse SHALL be installed via `install_scripts/mac/install_linearmouse.sh`.
 
 #### Scenario: LinearMouse installation
 - **WHEN** the macOS install completes

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: SketchyBar on macOS
-The system SHALL use SketchyBar as the status bar on macOS. The config SHALL live at `dotfiles/mac/sketchybar/` (symlinked to `~/.config/sketchybar`). SketchyBar SHALL be installed via `install_scripts/mac/install_sketchybar.sh`.
+The system SHALL use SketchyBar as the status bar on macOS. The config SHALL live at `packages/desktop/sketchybar/` (symlinked to `~/.config/sketchybar`). SketchyBar SHALL be installed via `install_scripts/mac/install_sketchybar.sh`.
 
 #### Scenario: SketchyBar setup
 - **WHEN** the macOS install completes
@@ -15,7 +15,7 @@ SketchyBar SHALL display AeroSpace workspace indicators (workspaces 1-10) on the
 - **THEN** SketchyBar SHALL highlight the workspace 3 indicator
 
 ### Requirement: SketchyBar system plugins
-SketchyBar SHALL include plugins for: battery, bluetooth, clock, CPU, keyboard layout, media, RAM, volume, wifi, and window count. Plugin scripts SHALL live at `dotfiles/mac/sketchybar/plugins/`.
+SketchyBar SHALL include plugins for: battery, bluetooth, clock, CPU, keyboard layout, media, RAM, volume, wifi, and window count. Plugin scripts SHALL live at `packages/desktop/sketchybar/plugins/`.
 
 #### Scenario: System info display
 - **WHEN** SketchyBar is running

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Grok CLI status line, styled like dotfiles/claude/statusline-command.sh.
+# Grok CLI status line, styled like packages/agents/claude/statusline-command.sh.
 # Format: <model> [<Effort>]  <branch>  <session>  NN%/SIZE  $cost (Xm)
 # Grok's payload has no rate-limit or fast-mode fields, so those parts are
 # omitted; cost is absent until something in the session has a price.

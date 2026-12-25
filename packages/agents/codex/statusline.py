@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Codex CLI status line, styled like dotfiles/claude/statusline-command.sh.
+"""Codex CLI status line, styled like packages/agents/claude/statusline-command.sh.
 
 Format: <model> [Fast] [<Effort>]  <branch>  <thread name>  NN%/SIZE  $cost (Xm) | S:NN%  W:NN%
 

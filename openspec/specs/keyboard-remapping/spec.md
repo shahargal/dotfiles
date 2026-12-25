@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Karabiner-Elements on macOS
-The system SHALL use Karabiner-Elements on macOS for keyboard remapping. The config SHALL live at `dotfiles/mac/karabiner/karabiner.json` (symlinked to `~/.config/karabiner/karabiner.json`). After symlinking, the install SHALL touch the symlink to trigger Karabiner's config reload.
+The system SHALL use Karabiner-Elements on macOS for keyboard remapping. The config SHALL live at `packages/desktop/karabiner/karabiner.json` (symlinked to `~/.config/karabiner/karabiner.json`). After symlinking, the install SHALL touch the symlink to trigger Karabiner's config reload.
 
 #### Scenario: Karabiner config deployment
 - **WHEN** the macOS install completes
@@ -33,7 +33,7 @@ On Ubuntu, `~/.xmodmaprc` SHALL be symlinked from `dotfiles/xmodmaprc` for X11 k
 - **THEN** `~/.xmodmaprc` SHALL be symlinked to `dotfiles/xmodmaprc`
 
 ### Requirement: macOS system keyboard changes
-The install SHALL apply system-level keyboard changes via `install_scripts/mac/setup_once.sh`. These SHALL be documented in `macREADME/SYSTEM_CHANGES.md` and require a logout to take effect (e.g., key repeat rate).
+The install SHALL apply system-level keyboard changes via `packages/desktop/macos-defaults`. These SHALL be documented in `macREADME/SYSTEM_CHANGES.md` and require a logout to take effect (e.g., key repeat rate).
 
 #### Scenario: System changes documentation
 - **WHEN** reviewing `macREADME/SYSTEM_CHANGES.md`

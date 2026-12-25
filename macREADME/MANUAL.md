@@ -16,7 +16,7 @@ The window switcher (Ctrl+Tab) needs Accessibility access for keyboard monitorin
 - System Settings > Privacy & Security > Accessibility > add `~/.local/bin/aerospace-switcher`
 
 ## Disable macOS Screenshot Shortcuts
-`setup_once.sh` disables Cmd+Shift+3/4/5 via `defaults write`. If screenshots still fire (conflicting with AeroSpace workspace binds), disable manually:
+The optional `macos-defaults` package disables Cmd+Shift+3/4/5. If screenshots still fire (conflicting with AeroSpace workspace binds), disable manually:
 - System Settings > Keyboard > Keyboard Shortcuts > Screenshots > uncheck all Cmd+Shift entries
 
 ## Agent Notifications (Rex)
@@ -34,13 +34,11 @@ Ghostty may hold the macOS Secure Input lock, which prevents AeroSpace from inte
 - To verify: `ioreg -l -w 0 | grep kCGSSessionSecureInputPID` — if a PID appears, that process is holding the lock
 
 ## One-time System Setup
-```bash
-install_scripts/mac/setup_once.sh
-```
+The `macos-defaults` package holds the system settings (key repeat, tap to click, Spotlight, sleep timers). It is not in the Mac setup: to use it, add `"macos-defaults"` to `bundles/desktop.toml` and run `dots apply`.
 Requires logout for key repeat changes to take effect.
 
 ## Atuin: Import Existing History
-Run once after atuin is installed (Ctrl-R search). Not in the install script, so reruns don't double-import:
+Run once after atuin is installed (Ctrl-R search). Not in the dots package, so reruns don't double-import:
 ```bash
 atuin import zsh && atuin import zsh-hist-db
 ```

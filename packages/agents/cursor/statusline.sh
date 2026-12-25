@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cursor CLI status line, styled like dotfiles/claude/statusline-command.sh.
+# Cursor CLI status line, styled like packages/agents/claude/statusline-command.sh.
 # Format: <model> [<params>] [Max]  <branch>  <session>  NN%/SIZE (K or M)  (Xm)
 # Cursor's payload has no cost or rate-limit fields, so those parts are omitted.
 

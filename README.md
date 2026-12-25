@@ -33,27 +33,37 @@ All keybindings are Linux/Hyprland-native — macOS achieves parity via a Karabi
 ## Repo Structure
 
 ```
-dotfiles/           Config files (tmux, zsh, ghostty, mac/, windows/, ...)
-install_scripts/    Platform install scripts (common/, mac/, windows/)
-editors/            Editor configs (KoalaConfig for Neovim)
+dots.toml, machines/, bundles/   What each machine gets (dots)
+packages/           One folder per tool: how to install it, plus its config files
+lib/                Helpers shared by packages
+dotfiles/, install_scripts/, windows/   Linux and Windows files, not converted to dots yet
 agents-status/      AI agent status tool (submodule, deprecated)
-scripts/            Utility scripts (symlinked to ~/dotfiles_scripts)
 openspec/           Specs and change tracking
 macREADME/          macOS-specific docs and post-install manual steps
 winREADME/          Windows-specific docs and post-install manual steps
 hypr-dots/          Hyprland config (submodule)
+MIGRATION.md        How the Mac setup moved from dotbot to dots
 ```
 
 ## Install
 
 ### macOS
 
+The Mac is managed by [dots](https://github.com/ofirgall/dotrobot). Install [Homebrew](https://brew.sh) and [Rust](https://rustup.rs) first, then:
+
 ```bash
-git clone --recurse-submodules git@github.com:shahargal/dotfiles.git
-cd dotfiles && make init && ./install-macos
+git clone git@github.com:shahargal/dotfiles.git ~/dotfiles
+cd ~/dotfiles && make init
+cargo install --locked --git https://github.com/ofirgall/dotrobot --rev bd49e0d dots-cli
+mkdir -p ~/.config/dots && printf 'profile = "mac"\n' > ~/.config/dots/machine.toml
+dots plan     # what would change
+dots apply
+dots todo     # manual steps that are left
 ```
 
-See [macREADME/MANUAL.md](macREADME/MANUAL.md) for post-install manual steps (permissions, one-time setup).
+See [macREADME/MANUAL.md](macREADME/MANUAL.md) for the manual steps (permissions, one-time setup).
+
+> **Linux and Windows are not converted yet.** Their shared config files moved into `packages/`, so the installers below only work from the tag `before-dots` (`git checkout before-dots`).
 
 ### Linux (Ubuntu)
 
@@ -108,4 +118,4 @@ make remove NAME=<path>     # Remove a submodule
 make foreach CMD='<cmd>'    # Run a command in each submodule
 ```
 
-Orchestrated by [Dotbot](https://github.com/anishathalye/dotbot) — install configs are layered via YAML files (`common.conf.yaml`, `macos.conf.yaml`, `windows.conf.yaml`, `install.conf.yaml`).
+The Mac is set up by [dots](https://github.com/ofirgall/dotrobot). Linux and Windows still use [Dotbot](https://github.com/anishathalye/dotbot), from the tag `before-dots`.

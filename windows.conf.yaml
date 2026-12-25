@@ -1,3 +1,6 @@
+# NOT CONVERTED TO DOTS. Many paths below moved into packages/, so this only works from the
+# tag `before-dots`. See MIGRATION.md.
+
 - shell:
     - [git submodule update --init --recursive, Installing submodules]
     - ['"C:/Program Files/Git/bin/bash.exe" install_scripts/windows/install_pwsh.sh', Installing PowerShell 7]

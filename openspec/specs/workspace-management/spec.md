@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: ez-workspaces session picker
-The system SHALL use ez-workspaces as the session/project picker. It provides a fuzzy-search interface (via fzf) to create, switch, and manage tmux sessions tied to project directories. The config SHALL be per-OS: `dotfiles/ez-workspaces/config.toml` on Ubuntu (→ `~/.config/ez/config.toml`) and `dotfiles/ez-workspaces-macos/config.toml` on macOS (→ `~/Library/Application Support/ez/config.toml`).
+The system SHALL use ez-workspaces as the session/project picker. It provides a fuzzy-search interface (via fzf) to create, switch, and manage tmux sessions tied to project directories. The config SHALL be per-OS: `dotfiles/ez-workspaces/config.toml` on Ubuntu (→ `~/.config/ez/config.toml`) and `packages/terminal/ez-workspaces/config.toml` on macOS (→ `~/Library/Application Support/ez/config.toml`).
 
 #### Scenario: Config per OS
 - **WHEN** the install completes on Ubuntu

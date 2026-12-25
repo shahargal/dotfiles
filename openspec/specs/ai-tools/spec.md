@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Claude Code settings
-The system SHALL provide a shared Claude Code settings file at `dotfiles/claude/settings.json`, symlinked to `~/.claude/settings.json` on both OSes. This ensures consistent Claude Code behavior across machines.
+The system SHALL provide a shared Claude Code settings file at `packages/agents/claude/settings.json`, symlinked to `~/.claude/settings.json` on both OSes. This ensures consistent Claude Code behavior across machines.
 
 #### Scenario: Claude settings symlink
 - **WHEN** the install completes on either OS
-- **THEN** `~/.claude/settings.json` SHALL symlink to `dotfiles/claude/settings.json`
+- **THEN** `~/.claude/settings.json` SHALL symlink to `packages/agents/claude/settings.json`
 
 ### Requirement: cursor-cli-wrapper
 The system SHALL configure cursor-cli-wrapper via `dotfiles/cursor-cli-wrapper.toml`, symlinked to `~/.config/cursor-cli-wrapper/config.toml` on both OSes. This wraps the Cursor CLI with additional functionality.
@@ -35,14 +35,14 @@ The agents-status config SHALL live at `dotfiles/agents-status-config.toml` (sym
 - **THEN** agents-status SHALL notify via `notify-macos` and update the SketchyBar statusbar widget
 
 ### Requirement: Agent status in Rex
-On macOS, agent status SHALL be reported to Rex with OSC 7501 escapes. Claude Code, Codex and Grok report it themselves. Cursor SHALL report it through `dotfiles/cursor/rex-status.sh` (symlinked to `~/.cursor/rex-status.sh`), registered in `~/.cursor/hooks.json` by `install_scripts/mac/install_cursor_rex_hooks.sh`, which also removes any agents-status hooks.
+On macOS, agent status SHALL be reported to Rex with OSC 7501 escapes. Claude Code, Codex and Grok report it themselves. Cursor SHALL report it through `packages/agents/cursor/rex-status.sh` (symlinked to `~/.cursor/rex-status.sh`), registered in `~/.cursor/hooks.json` by `packages/agents/cursor/register-hooks.sh`, which also removes any agents-status hooks.
 
 #### Scenario: Cursor waits for shell approval
 - **WHEN** Cursor runs `beforeShellExecution` and `afterShellExecution` doesn't follow within 1.5s
 - **THEN** the Rex pane SHALL show the agent as blocked (permission) with the command as its message
 
 ### Requirement: Grok resume in Rex
-On macOS, Grok's resume command SHALL be reported to Rex with OSC 7577 by `dotfiles/grok/rex-resume.sh`, registered on SessionStart and UserPromptSubmit by `dotfiles/grok/hooks/rex.json` (symlinked to `~/.grok/hooks/rex.json`) and trusted by the `grok` rule in `dotfiles/rex/init.lua`. `install_scripts/mac/install_grok_hooks.sh` SHALL stop Grok from loading Cursor's hooks.
+On macOS, Grok's resume command SHALL be reported to Rex with OSC 7577 by `packages/agents/grok/rex-resume.sh`, registered on SessionStart and UserPromptSubmit by `packages/agents/grok/hooks/rex.json` (symlinked to `~/.grok/hooks/rex.json`) and trusted by the `grok` rule in `packages/terminal/rex/init.lua`. `packages/agents/grok/disable-cursor-hooks.sh` SHALL stop Grok from loading Cursor's hooks.
 
 #### Scenario: Rex restores a Grok pane
 - **WHEN** Rex restarts while Grok is running in a pane

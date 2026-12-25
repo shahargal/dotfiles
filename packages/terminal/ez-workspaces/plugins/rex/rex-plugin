@@ -161,7 +161,7 @@ find_session() {
     ' <<<"$list"
 }
 
-# Port of ../../../herdr/local-plugins/git-pane-layout: reviewr as a right
+# Port of packages/terminal/herdr-local-plugins/git-pane-layout: reviewr as a right
 # split of GIT_PANE_PERCENT width. Not for release checkouts (kind=base), which
 # are for running the release, not reviewing a change.
 open_git_pane() {

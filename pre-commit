@@ -12,4 +12,4 @@
 # cp /tmp/vscode-settings.json editors/vscode/settings.json
 
 # Add submodules
-git add editors/KoalaConfig dotfiles/zsh-conf hypr-dots editors/vscode-settings
+git add packages/editor/koala-config/KoalaConfig packages/shell/zsh/zsh-conf hypr-dots editors/vscode-settings

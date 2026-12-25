@@ -7,7 +7,7 @@ The system SHALL provide tiling window management with the same interaction mode
 - **WHEN** the system is set up on Ubuntu
 - **THEN** Hyprland SHALL be the window manager (config in `hypr-dots` submodule)
 - **WHEN** the system is set up on macOS
-- **THEN** AeroSpace SHALL be the window manager (config at `dotfiles/mac/aerospace/aerospace.toml`)
+- **THEN** AeroSpace SHALL be the window manager (config at `packages/desktop/aerospace/aerospace.toml`)
 
 ### Requirement: Grouped workspaces
 Both WMs SHALL support grouped workspaces across monitors. Each workspace group N SHALL have sub-workspaces for each monitor (N, Nb, Nc). Switching to workspace N SHALL switch all monitors to their respective sub-workspace simultaneously.

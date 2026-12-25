@@ -149,7 +149,7 @@ On macOS, [Karabiner-Elements](https://karabiner-elements.pqrs.org) remaps keys 
 
 ### Disabled macOS shortcuts
 
-These are disabled in `setup_once.sh` to avoid conflicts with AeroSpace:
+The optional `macos-defaults` package disables these to avoid conflicts with AeroSpace:
 
 - Cmd+Shift+3/4/5 — screenshots (replaced by Super+s / Super+Shift+s)
 - Cmd+Space — Spotlight (replaced by Super+r for Raycast)

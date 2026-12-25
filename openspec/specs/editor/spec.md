@@ -8,7 +8,7 @@ The system SHALL use Neovim with the KoalaVim/KoalaConfig configuration as the p
 - **THEN** `~/.config/nvim` SHALL point to `editors/KoalaConfig` and `~/.kvim.conf` SHALL point to `dotfiles/.kvim.conf`
 
 ### Requirement: Neovim installation
-On Ubuntu, Neovim SHALL be compiled from source via `install_scripts/install_nvim.sh`. On macOS, KoalaVim SHALL be installed via `install_scripts/mac/install_kvim.sh`. The `upgrade_nvim.sh` script SHALL support upgrading to a specific tag or nightly.
+On Ubuntu, Neovim SHALL be compiled from source via `install_scripts/install_nvim.sh`. On macOS, KoalaVim SHALL be installed via `the dots packages `kv` and `kv-env``. The `upgrade_nvim.sh` script SHALL support upgrading to a specific tag or nightly.
 
 #### Scenario: Nvim install per OS
 - **WHEN** the install runs on Ubuntu
@@ -24,7 +24,7 @@ VS Code settings SHALL be managed as a git submodule at `editors/vscode-settings
 - **THEN** `~/.config/Code/User/settings.json` and `keybindings.json` SHALL be symlinked and extensions SHALL be installed
 
 ### Requirement: Cursor IDE support
-Cursor IDE SHALL be supported with: a statusline script (`dotfiles/cursor/statusline.sh` → `~/.cursor/statusline.sh`) and cursor-cli-wrapper config (`dotfiles/cursor-cli-wrapper.toml` → `~/.config/cursor-cli-wrapper/config.toml`). Both SHALL be symlinked on both OSes.
+Cursor IDE SHALL be supported with: a statusline script (`packages/agents/cursor/statusline.sh` → `~/.cursor/statusline.sh`) and cursor-cli-wrapper config (`dotfiles/cursor-cli-wrapper.toml` → `~/.config/cursor-cli-wrapper/config.toml`). Both SHALL be symlinked on both OSes.
 
 #### Scenario: Cursor config symlinks
 - **WHEN** the install completes

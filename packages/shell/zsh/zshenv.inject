@@ -1,3 +1,1 @@
-# PATH and vars of every dots package. zsh has to load it itself: dots only injects it into the login shell's rc.
-[ -f "$HOME/.local/state/dots/env.sh" ] && . "$HOME/.local/state/dots/env.sh"
 source "$HOME/.zsh-conf/env.zsh"

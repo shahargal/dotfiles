@@ -45,7 +45,7 @@ The system SHALL support environment indicator files that modify install behavio
 - **THEN** install scripts SHALL skip `sudo apt install` commands and use user-local alternatives (e.g., pip --user, manual fzf install)
 
 ### Requirement: Manual setup steps
-Certain macOS configurations SHALL require manual intervention after install. These SHALL be documented in `macREADME/MANUAL.md` and include: Karabiner permissions (Input Monitoring, Accessibility), AeroSpace Screen Recording permission, agents-status notification permission, and one-time system setup via `install_scripts/mac/setup_once.sh`.
+Certain macOS configurations SHALL require manual intervention after install. These SHALL be documented in `macREADME/MANUAL.md` and include: Karabiner permissions (Input Monitoring, Accessibility), AeroSpace Screen Recording permission, agents-status notification permission, and one-time system setup via `packages/desktop/macos-defaults`.
 
 #### Scenario: Post-install checklist
 - **WHEN** `./install-macos` completes

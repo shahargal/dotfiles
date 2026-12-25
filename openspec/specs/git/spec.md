@@ -22,7 +22,7 @@ The system SHALL install and configure `gh-dash` for GitHub PR/issue dashboard. 
 - **THEN** `~/.config/gh-dash/config.yml` SHALL be symlinked
 
 ### Requirement: Git utilities installation
-Platform-specific git utilities SHALL be installed via `install_scripts/install_git_utils.sh` (Ubuntu) and `install_scripts/mac/install_git_utils.sh` (macOS).
+Platform-specific git utilities SHALL be installed via `install_scripts/install_git_utils.sh` (Ubuntu) and `packages/git/` (macOS).
 
 #### Scenario: Git utils per OS
 - **WHEN** the install runs

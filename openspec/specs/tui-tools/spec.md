@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: CLI power tools
-The system SHALL install a standard set of CLI tools on both OSes. The exact tool list is defined by the install scripts (`install_scripts/install_basic.sh` for Ubuntu, `install_scripts/mac/install_basic.sh` for macOS, and `install_scripts/install_tuis.sh` for Ubuntu TUIs). The goal is the same toolset on both platforms, installed via apt/cargo on Ubuntu and brew/cargo on macOS.
+The system SHALL install a standard set of CLI tools on both OSes. The exact tool list is defined by the install scripts (`install_scripts/install_basic.sh` for Ubuntu, `bundles/cli.toml` for macOS, and `install_scripts/install_tuis.sh` for Ubuntu TUIs). The goal is the same toolset on both platforms, installed via apt/cargo on Ubuntu and brew/cargo on macOS.
 
 #### Scenario: Core tools present after install
 - **WHEN** the install completes on either OS
@@ -18,7 +18,7 @@ Tools with config files SHALL have their configs symlinked from the dotfiles rep
 On Ubuntu, tools SHALL be installed via `apt`, `cargo`, `pip`, and `npm`. On macOS, tools SHALL be installed via `brew`, `cargo`, and `pip`. Cargo-installed tools (difftastic, du-dust, delta, jless, igrep, bottom, tuitab) SHALL use the same `cargo install` commands on both platforms.
 
 #### Scenario: Shared cargo installs
-- **WHEN** comparing `install_scripts/install_basic.sh` and `install_scripts/mac/install_basic.sh`
+- **WHEN** comparing `install_scripts/install_basic.sh` and `bundles/cli.toml`
 - **THEN** cargo-installed tools SHALL use identical install commands on both OSes
 
 ### Requirement: Rust toolchain
