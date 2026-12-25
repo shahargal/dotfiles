@@ -13,4 +13,4 @@ if [ -f wip-submodules ]; then
 fi
 
 # Add submodules
-git add editors/KoalaConfig dotfiles/zsh-conf hypr-dots editors/vscode-settings
+git add packages/editor/koala-config/KoalaConfig packages/shell/zsh/zsh-conf hypr-dots editors/vscode-settings

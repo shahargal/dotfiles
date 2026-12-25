@@ -1,0 +1,9 @@
+schema = 1
+name = "gh-markdown-preview"
+description = "gh extension ofirgall/gh-markdown-preview"
+requires = ["gh"]
+providers_only = true
+
+[providers.gh-ext]
+name = "ofirgall/gh-markdown-preview"
+source = "ofirgall/gh-markdown-preview"

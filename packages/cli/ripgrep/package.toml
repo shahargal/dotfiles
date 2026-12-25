@@ -1,0 +1,10 @@
+schema = 1
+name = "ripgrep"
+bin = "rg"
+providers_only = true
+
+[providers.brew]
+
+[[files]]
+src = "ripgreprc"
+dst = "~/.ripgreprc"

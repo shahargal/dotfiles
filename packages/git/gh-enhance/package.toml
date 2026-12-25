@@ -1,0 +1,9 @@
+schema = 1
+name = "gh-enhance"
+description = "gh extension dlvhdr/gh-enhance"
+requires = ["gh"]
+providers_only = true
+
+[providers.gh-ext]
+name = "dlvhdr/gh-enhance"
+source = "dlvhdr/gh-enhance"

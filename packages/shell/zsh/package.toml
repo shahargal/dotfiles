@@ -1,0 +1,26 @@
+schema = 1
+name = "zsh"
+description = "zsh-conf (submodule) with the personal overrides in my-zsh-conf"
+requires = ["git"]
+
+[[files]]
+src = "zsh-conf"
+dst = "~/.zsh-conf"
+
+[[files]]
+src = "my-zsh-conf"
+dst = "~/.my-zsh-conf"
+
+# Injected, not linked: installers append to these files, and a link would send that into the submodule.
+[[files]]
+mode = "inject"
+src  = "zshenv.inject"
+dst  = "~/.zshenv"
+
+[[files]]
+mode = "inject"
+src  = "zshrc.inject"
+dst  = "~/.zshrc"
+
+[hooks]
+post_files = "apply-patches.sh"

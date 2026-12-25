@@ -1,0 +1,13 @@
+schema = 1
+name = "gh-dash"
+description = "GitHub dashboard for gh, with config"
+requires = ["gh"]
+providers_only = true
+
+[providers.gh-ext]
+name = "dlvhdr/gh-dash"
+source = "dlvhdr/gh-dash"
+
+[[files]]
+src = "config.yml"
+dst = "~/.config/gh-dash/config.yml"

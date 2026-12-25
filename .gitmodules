@@ -4,11 +4,11 @@
 	ignore = dirty
 [submodule "editors/KoalaConfig"]
 	path = editors/KoalaConfig
-	url = git@github.com:ofirgall/KoalaConfig.git
+	url = https://github.com/ofirgall/KoalaConfig.git
 	ignore = dirty
 [submodule "dotfiles/zsh-conf"]
-	path = dotfiles/zsh-conf
-	url = git@github.com:ofirgall/zsh-conf.git
+	path = packages/shell/zsh/zsh-conf
+	url = https://github.com/ofirgall/zsh-conf.git
 	ignore = dirty
 [submodule "editors/vscode-settings"]
 	path = editors/vscode-settings

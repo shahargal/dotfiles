@@ -1,0 +1,11 @@
+schema = 1
+name = "git"
+description = "git config. git itself comes with the Xcode command line tools"
+
+[[files]]
+src = "gitconfig"
+dst = "~/.gitconfig"
+
+[[files]]
+src = "gitignore_global"
+dst = "~/.gitignore_global"

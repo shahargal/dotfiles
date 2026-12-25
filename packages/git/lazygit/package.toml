@@ -1,0 +1,7 @@
+schema = 1
+name = "lazygit"
+description = "git TUI"
+bin = "lazygit"
+providers_only = true
+
+[providers.brew]

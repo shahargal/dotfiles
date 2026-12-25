@@ -2,4 +2,20 @@ schema = 1
 description = "Shell and git"
 
 packages = [
+  "homebrew",
+  "rust",
+  "zsh",
+  "atuin",
+  "profile",
+  "workspace-dirs",
+  "scripts",
+  "git",
+  "delta",
+  "difftastic",
+  "git-lfs",
+  "gh",
+  "gh-dash",
+  "gh-enhance",
+  "gh-markdown-preview",
+  "lazygit",
 ]

@@ -1,0 +1,11 @@
+schema = 1
+name = "workspace-dirs"
+description = "Directories that ez and the git includeIf rules expect"
+
+[[files]]
+mode = "dir"
+dst  = "~/workspace/personal"
+
+[[files]]
+mode = "dir"
+dst  = "~/workspace/work"

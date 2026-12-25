@@ -1,0 +1,7 @@
+schema = 1
+name = "scripts"
+description = "Personal scripts, on PATH through my-zsh-conf"
+
+[[files]]
+src = "scripts"
+dst = "~/dotfiles_scripts"

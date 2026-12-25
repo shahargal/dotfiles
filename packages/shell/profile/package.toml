@@ -1,0 +1,7 @@
+schema = 1
+name = "profile"
+description = "~/.profile for login shells other than zsh"
+
+[[files]]
+src = "profile"
+dst = "~/.profile"

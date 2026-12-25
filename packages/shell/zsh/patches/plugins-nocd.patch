@@ -1,0 +1,22 @@
+diff --git a/plugins.zsh b/plugins.zsh
+index 1112edb..39ff8a6 100644
+--- a/plugins.zsh
++++ b/plugins.zsh
+@@ -35,7 +35,7 @@ if [[ $_VIM_MODE == 1 ]]; then
+ 	zinit light jeffreytse/zsh-vi-mode
+ fi
+ 
+-zinit ice wait lucid atload'_zsh_autosuggest_start; source_conf binds.zsh' # Lazy load binds
++zinit ice wait lucid nocd atload'_zsh_autosuggest_start; source_conf binds.zsh' # Lazy load binds
+ zinit light zsh-users/zsh-autosuggestions
+ 
+ if [[ ${ZSH_VERSION:0:3} -ge 5.8 ]]; then
+@@ -61,7 +61,7 @@ if [[ ${ZSH_VERSION:0:3} -ge 5.1 ]] && command -v sqlite3 &> /dev/null; then
+ fi
+ 
+ # zsh-completions
+-zinit wait lucid atload"zicompinit; zicdreplay" blockf for \
++zinit wait lucid nocd atload"zicompinit; zicdreplay" blockf for \
+     zsh-users/zsh-completions
+ 
+ zinit ice wait lucid

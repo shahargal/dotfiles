@@ -36,6 +36,15 @@ if [ -f /tmp/tmux-viewer-pending ]; then
 	rm -f /tmp/tmux-viewer-pending
 fi
 
+# ---------------------------
+#	Java / Android toolchain
+# ---------------------------
+if [[ "$(uname)" == "Darwin" ]]; then
+	export JAVA_HOME="/opt/homebrew/opt/openjdk@11"
+	export ANDROID_HOME="$HOME/Library/Android/sdk"
+	export PATH="$ANDROID_HOME/platform-tools:$JAVA_HOME/bin:$PATH"
+fi
+
 if ! [ -z "$VIEW_TMUX_SESSION" ]; then # tmux-go
 	echo "Creating viewer for $VIEW_TMUX_SESSION"
 	# TODO: integrate with select_tmux_session

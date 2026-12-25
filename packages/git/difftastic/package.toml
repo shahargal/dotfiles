@@ -1,0 +1,8 @@
+schema = 1
+name = "difftastic"
+description = "Syntax-aware diff"
+bin = "difft"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]

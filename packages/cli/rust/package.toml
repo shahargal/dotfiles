@@ -1,0 +1,11 @@
+schema = 1
+name = "rust"
+description = "Rust toolchain from Homebrew; the cargo packages build with it"
+bin = "cargo"
+providers_only = true
+
+[providers.brew]
+name = "rust"
+
+[env]
+path = ["~/.cargo/bin"]

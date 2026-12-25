@@ -2,4 +2,5 @@ schema = 1
 description = "Command line tools"
 
 packages = [
+  "ripgrep",
 ]

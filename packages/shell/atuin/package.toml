@@ -1,0 +1,11 @@
+schema = 1
+name = "atuin"
+description = "Shell history search"
+bin = "atuin"
+providers_only = true
+
+[providers.brew]
+
+[[files]]
+src = "config.toml"
+dst = "~/.config/atuin/config.toml"

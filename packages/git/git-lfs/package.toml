@@ -1,0 +1,7 @@
+schema = 1
+name = "git-lfs"
+description = "Git large file storage"
+bin = "git-lfs"
+providers_only = true
+
+[providers.brew]

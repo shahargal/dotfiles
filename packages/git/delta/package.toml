@@ -1,0 +1,9 @@
+schema = 1
+name = "delta"
+description = "git pager"
+bin = "delta"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+name = "git-delta"
