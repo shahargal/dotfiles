@@ -7,7 +7,7 @@ Codex has no command status line: a custom one is an MCP stdio server whose
 footer resource Codex reads (~every second) with the thread's snapshot in
 params._meta["com.openai/codex-statusline-state"], and which returns a UI tree.
 Registered as the `statusline` MCP server and selected through
-tui.status_line_provider by install_scripts/mac/install_codex_statusline.sh.
+tui.status_line_provider by register-statusline.sh.
 Protocol and snapshot schema: Codex's built-in `create-statusline` skill.
 """
 

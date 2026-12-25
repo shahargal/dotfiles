@@ -1,0 +1,19 @@
+schema = 1
+name = "pi"
+description = "pi coding agent and its settings"
+bin = "pi"
+providers_only = true
+requires = ["node"]
+
+[providers.script]
+check   = "command -v pi"
+version = "pi --version | awk '{print $NF}'"
+install = "npm install -g --ignore-scripts @earendil-works/pi-coding-agent"
+lock    = "pi"
+
+[[files]]
+src = "settings.json"
+dst = "~/.pi/agent/settings.json"
+
+[hooks]
+post_install = "herdr integration install pi || true"

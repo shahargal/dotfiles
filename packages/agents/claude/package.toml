@@ -1,0 +1,11 @@
+schema = 1
+name = "claude"
+description = "Claude Code settings and status line. Claude updates itself, install it by hand"
+
+[[files]]
+src = "settings.json"
+dst = "~/.local/share/claude-config/settings.json"
+
+[[files]]
+src = "statusline-command.sh"
+dst = "~/.local/share/claude-config/statusline-command.sh"

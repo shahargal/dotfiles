@@ -1,0 +1,10 @@
+schema = 1
+name = "pi-skills"
+description = "Skills for pi"
+providers_only = true
+requires = ["pi", "git"]
+
+[providers.script]
+check   = 'test -d "$HOME/.pi/agent/skills/pi-skills/.git"'
+version = 'git -C "$HOME/.pi/agent/skills/pi-skills" rev-parse --short HEAD'
+install = 'git clone https://github.com/badlogic/pi-skills "$HOME/.pi/agent/skills/pi-skills"'

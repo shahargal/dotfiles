@@ -1,5 +1,5 @@
 #!/bin/bash
-# Use dotfiles/codex/statusline.py (-> ~/.codex/statusline.py) as Codex's
+# Use packages/agents/codex/statusline.py (-> ~/.codex/statusline.py) as Codex's
 # status line: register it as the `statusline` MCP server, enable the
 # experimental custom status line, and select it as the provider. Idempotent.
 # Restart Codex afterwards.

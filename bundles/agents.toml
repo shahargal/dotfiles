@@ -2,4 +2,10 @@ schema = 1
 description = "Coding agents"
 
 packages = [
+  "claude",
+  "cursor",
+  "codex",
+  "grok",
+  "pi",
+  "pi-skills",
 ]

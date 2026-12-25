@@ -1,5 +1,5 @@
 #!/bin/bash
-# Grok's own hooks are symlinked (dotfiles/grok/hooks/rex.json). This only
+# Grok's own hooks are symlinked (packages/agents/grok/hooks/rex.json). This only
 # stops Grok from also scanning ~/.cursor/hooks.json, whose rex-status.sh
 # entries are Cursor's: Grok refuses them with "Hooks loaded with 8 errors" on
 # every start. Sets [compat.cursor] hooks = false in ~/.grok/config.toml and

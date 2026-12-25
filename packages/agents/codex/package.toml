@@ -1,0 +1,15 @@
+schema = 1
+name = "codex"
+description = "Codex status line. Codex updates itself, install it by hand"
+providers_only = true
+
+# Not an install: selects statusline.py in ~/.codex/config.toml, which Codex writes to as well.
+# Without codex there is nothing to register, so the check passes.
+[providers.script]
+check       = '''command -v codex >/dev/null || exit 0; grep -q '^status_line_provider = { server = "statusline"' "$HOME/.codex/config.toml" && grep -q '^\[mcp_servers.statusline\]' "$HOME/.codex/config.toml" && grep -q '^tui_extensions_statusline = true' "$HOME/.codex/config.toml"'''
+install     = "bash register-statusline.sh"
+versionless = true
+
+[[files]]
+src = "statusline.py"
+dst = "~/.codex/statusline.py"

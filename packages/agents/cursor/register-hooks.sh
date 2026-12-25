@@ -1,5 +1,5 @@
 #!/bin/bash
-# Register dotfiles/cursor/rex-status.sh (Cursor agent status -> Rex, via
+# Register packages/agents/cursor/rex-status.sh (Cursor agent status -> Rex, via
 # OSC 7501) in ~/.cursor/hooks.json, and drop the deprecated agents-status
 # hooks. Other hooks (e.g. herdr's) are kept. Idempotent.
 set -euo pipefail

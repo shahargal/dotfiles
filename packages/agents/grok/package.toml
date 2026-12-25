@@ -1,0 +1,22 @@
+schema = 1
+name = "grok"
+description = "Grok status line and Rex resume hook. Grok updates itself, install it by hand"
+providers_only = true
+
+# Not an install: two tables in ~/.grok/config.toml, which Grok writes to as well.
+[providers.script]
+check       = '''[ -d "$HOME/.grok" ] || exit 0; grep -q '^command = "~/.grok/statusline.sh"' "$HOME/.grok/config.toml" && grep -A9 '^\[compat.cursor\]' "$HOME/.grok/config.toml" | grep -q '^hooks = false' '''
+install     = "bash register-statusline.sh; bash disable-cursor-hooks.sh"
+versionless = true
+
+[[files]]
+src = "statusline.sh"
+dst = "~/.grok/statusline.sh"
+
+[[files]]
+src = "rex-resume.sh"
+dst = "~/.grok/rex-resume.sh"
+
+[[files]]
+src = "hooks/rex.json"
+dst = "~/.grok/hooks/rex.json"

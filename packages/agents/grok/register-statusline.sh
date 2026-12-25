@@ -1,5 +1,5 @@
 #!/bin/bash
-# Use dotfiles/grok/statusline.sh (-> ~/.grok/statusline.sh) as Grok's status
+# Use packages/agents/grok/statusline.sh (-> ~/.grok/statusline.sh) as Grok's status
 # line: set [ui.status_line] in ~/.grok/config.toml, replacing any earlier
 # section. Idempotent. Restart Grok afterwards.
 set -euo pipefail

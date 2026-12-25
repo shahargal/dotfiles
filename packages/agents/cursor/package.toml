@@ -1,0 +1,23 @@
+schema = 1
+name = "cursor"
+description = "Cursor agent status line and Rex status hooks. Cursor updates itself, install it by hand"
+providers_only = true
+requires = ["jq"]
+
+# Not an install: keeps the Rex hooks in ~/.cursor/hooks.json, which other tools write to as well.
+[providers.script]
+check       = '''[ "$(jq '[.hooks[]?[]? | select(.command | test("rex-status\\.sh"))] | length' "$HOME/.cursor/hooks.json")" -eq 8 ] && ! grep -q agents-status "$HOME/.cursor/hooks.json"'''
+install     = "bash register-hooks.sh"
+versionless = true
+
+[[files]]
+src = "statusline.sh"
+dst = "~/.cursor/statusline.sh"
+
+[[files]]
+src = "rex-status.sh"
+dst = "~/.cursor/rex-status.sh"
+
+[[files]]
+src = "cursor-cli-wrapper.toml"
+dst = "~/.config/cursor-cli-wrapper/config.toml"
