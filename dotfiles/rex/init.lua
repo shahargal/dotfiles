@@ -134,10 +134,9 @@ end
 bind(P .. "shift+n", "session.new")
 bind(P .. "w", "session.switch")
 bind(P .. "x", "session.close")
--- Sidebar stays folded: switching with these keys (and through the ez rex
--- plugin) expands the session you land on and collapses every other one.
--- Rex reports no "session selected" event, so clicks in the sidebar and the
--- prefix+w switcher don't do this; prefix+z folds the rest by hand.
+-- Switching with these keys (and through the ez rex plugin) expands the
+-- session you land on but leaves the others as they are; prefix+z folds the
+-- rest by hand.
 -- PR status icons in session labels (herdr-pr-tracker's $pr_status):
 -- see the ez rex plugin's rex-pr-badges. Refreshed (throttled) on switching
 -- with these keys, now on prefix+shift+p, and every 2 min by a watcher
@@ -162,7 +161,6 @@ end
 local function show_session(sid)
   rex.client.queue("session.select", { session_id = sid })
   rex.client.queue("session.expand", { session_id = sid })
-  rex.client.queue("session.collapse_others", { session_id = sid })
   refresh_pr_badge(sid)
 end
 
@@ -346,9 +344,9 @@ for i = 1, 9 do
   bind("ctrl+" .. i, "goto_session_" .. i)
 end
 
--- Sidebar: ez sessions are kept grouped by repo (default, worktrees, release
--- checkouts) by the ez rex plugin's rex-sort-sessions. prefix+s re-sorts, e.g.
--- after making a session by hand.
+-- Sidebar: order is manual (rex session move / drag), like herdr. The ez rex
+-- plugin's rex-sort-sessions only keeps each repo's sessions together under
+-- its root session; prefix+s re-applies that after moving things by hand.
 local SORT_SESSIONS = HOME .. "/Library/Application Support/ez/plugins/rex/rex-sort-sessions"
 rex.action{
   name = "sort_sessions",

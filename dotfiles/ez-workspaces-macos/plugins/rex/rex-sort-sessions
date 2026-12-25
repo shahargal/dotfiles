@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 #
-# Order the Rex sidebar by ez repo: repos alphabetically, and inside each one
-# the default session, then its worktrees alphabetically (each followed by the
-# sessions branched from it, e.g. alt-P ports), then release-base checkouts.
-# Rex sessions that aren't ez sessions keep their relative order at the end.
+# Keep ez sessions grouped by repo in the Rex sidebar, without undoing the
+# order you set by hand (like herdr):
+#   - a repo's sessions stay together, its default (root) session first;
+#   - the repo group sits where its root session is, so moving the root moves
+#     the whole project among the others;
+#   - worktrees / child sessions keep the order you gave them inside the group
+#     (one dragged out of its group snaps back to the group's end);
+#   - non-ez sessions stay where they are.
+# A new session (--new SESSION_ID) goes right after the session it was
+# branched from (alt-P ports), else at the end of its repo group.
 #
 # Run in the background by rex-plugin after it creates or renames a session,
 # and by prefix+s in ../../../rex/init.lua. Only moves what is out of place;
@@ -16,6 +22,9 @@ DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 EZ_BIN=${EZ_BIN:-$HOME/.cargo/bin/ez}
 # Run from the Rex server (prefix+s) with its own, shorter PATH.
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+NEW=
+if [ "${1:-}" = --new ]; then NEW=${2:-}; fi
 
 command -v rex >/dev/null 2>&1 || exit 0
 [ -x "$EZ_BIN" ] || exit 0
@@ -34,46 +43,45 @@ trap 'rmdir "$lock" 2>/dev/null || true' EXIT
 rex_json=$(rex --autostart=false session ls --json </dev/null 2>/dev/null) || exit 0
 ez_json=$("$EZ_BIN" session list --all --json </dev/null 2>/dev/null) || exit 0
 
-# Release-base checkouts, by ez session id.
-bases=$(
-    jq -r '.[].sessions[] | select(.is_default | not) | "\(.id)\t\(.path)"' <<<"$ez_json" |
-        while IFS=$'\t' read -r id path; do
-            if [ "$(rex_release_info "$path" | cut -f1)" = base ]; then printf '%s\n' "$id"; fi
-        done | jq -R . | jq -s .
-)
-
 # Moves to apply, as "SESSION_ID\tINDEX" (1-based, in the order to run them).
-moves=$(jq -nr --argjson rex "$rex_json" --argjson ez "$ez_json" --argjson bases "$bases" "
+moves=$(jq -nr --argjson rex "$rex_json" --argjson ez "$ez_json" --arg new "$NEW" "
     $REX_LABEL_MATCH_JQ"'
-    def key: (.name // "") | ascii_downcase;
     def ez_label($repo): if (.is_default // false) or ((.name // "") == "") then $repo else "\($repo)/\(.name)" end;
-    # sessions branched from $id, each followed by its own
-    def subtree($ss; $id):
-        ($ss | map(select(.parent_id == $id)) | sort_by(key))[] | ., subtree($ss; .id);
 
-    # ez labels in sidebar order
-    [ $ez | sort_by(key)[] | .name as $repo | .sessions as $ss
-      | ($ss | map(select(.is_default // false) | .id)) as $defaults
-      | ($ss | map(.id)) as $ids
-      | ($ss | map(select((.is_default // false) | not)
-                   | select(.parent_id as $p
-                            | $p == null or ($defaults | index($p)) != null
-                              or ($ids | index($p)) == null))
-             | sort_by(key)) as $tops
-      | ( ($ss | map(select(.is_default // false)))[],
-          ($tops | map(select(.id as $i | $bases | index($i) | not)) | .[] | ., subtree($ss; .id)),
-          ($tops | map(select(.id as $i | $bases | index($i))) | .[] | ., subtree($ss; .id))
-        ) | ez_label($repo) ] as $order
-
+    [ $ez[] | .name as $repo | .sessions[]
+      | {id, repo: $repo, default: (.is_default // false), parent: .parent_id, label: ez_label($repo)} ] as $ezs
     | ($rex.sessions // []) as $rs
     | ($rs | map(.session_id)) as $cur
-    # first unclaimed Rex session for each ez label
-    | (reduce $order[] as $l ([];
-        . as $taken
-        | ([$rs[] | select(.label | label_matches($l)) | .session_id
-            | select(. as $s | $taken | index($s) | not)][0]) as $m
-        | if $m then . + [$m] else . end)) as $matched
-    | ($matched + [$cur[] | select(. as $s | $matched | index($s) | not)]) as $want
+    | ($cur | to_entries | map({key: .value, value: .key}) | from_entries) as $pos
+
+    # Rex session id -> its ez session (first unclaimed match per ez label)
+    | (reduce $ezs[] as $e ({taken: [], map: {}};
+        . as $st
+        | ([$rs[] | select(.label | label_matches($e.label)) | .session_id
+            | select(. as $s | $st.taken | index($s) | not)][0]) as $m
+        | if $m then .taken += [$m] | .map[$m] = $e else . end)).map as $byrex
+    | ($byrex | to_entries | map({key: .value.id, value: .key}) | from_entries) as $rexof
+
+    # Where a session counts as being: a new child goes right after its parent.
+    | def eff($s):
+        ($byrex[$s].parent // null) as $p
+        | if $s == $new and $p != null and $rexof[$p] != null
+             and (([$ezs[] | select(.id == $p) | .default][0]) | not)
+          then $pos[$rexof[$p]] + 0.5
+          else $pos[$s] end;
+
+    # Each repo group sits at its root session (else its first session).
+    ([ $byrex | to_entries[] | {repo: .value.repo, default: .value.default, p: eff(.key)} ]
+     | group_by(.repo)
+     | map({key: .[0].repo,
+            value: ((map(select(.default)) | .[0].p) // (map(.p) | min))})
+     | from_entries) as $anchor
+
+    | [ $cur[] as $s
+        | if $byrex[$s] then
+            [$anchor[$byrex[$s].repo], (if $byrex[$s].default then 0 else 1 end), eff($s), $s]
+          else [$pos[$s], 0, 0, $s] end ]
+    | sort | map(.[3]) as $want
 
     | reduce range(0; $want | length) as $i ({cur: $cur, moves: []};
         if .cur[$i] == $want[$i] then .

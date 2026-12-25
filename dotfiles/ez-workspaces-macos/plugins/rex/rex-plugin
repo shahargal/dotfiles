@@ -58,10 +58,9 @@ focus_session() {
         client=$(app_client)
         if [ -n "$client" ]; then
             if out=$(rex -C "$client" do session.select session_id="$sid" </dev/null 2>&1); then
-                # Keep the sidebar folded down to the session just opened
+                # Expand the session just opened; leave the others alone
                 # (same as the session keys in ../../../rex/init.lua).
                 rex -C "$client" do session.expand session_id="$sid" </dev/null >/dev/null 2>&1 || true
-                rex -C "$client" do session.collapse_others session_id="$sid" </dev/null >/dev/null 2>&1 || true
                 # PR icons in the label (throttled), and the poller behind them.
                 nohup "$DIR/rex-pr-badges" --session "$sid" </dev/null >/dev/null 2>&1 &
                 nohup "$DIR/rex-pr-badges" --watch </dev/null >/dev/null 2>&1 &
@@ -112,9 +111,9 @@ ok() { echo '{"success": true}'; }
 label_for() { rex_label "$REPO_NAME" "$1" "$IS_DEFAULT"; }
 release_info() { rex_release_info "$SESSION_PATH"; }
 
-# Re-order the sidebar by repo (rex-sort-sessions), without making ez or the
-# caller wait for it.
-sort_later() { "$DIR/rex-sort-sessions" </dev/null >/dev/null 2>&1 & }
+# Keep the sidebar grouped by repo (rex-sort-sessions), without making ez or
+# the caller wait for it. Pass --new SID to place a just-created session.
+sort_later() { "$DIR/rex-sort-sessions" "$@" </dev/null >/dev/null 2>&1 & }
 
 # label_for plus the herdr release-badge text: " [rel 1.2]" or " [→ 1.2]".
 # Lookups match on label_for alone (see find_session), so the badge can come
@@ -192,7 +191,7 @@ ensure_session() {
             jq -r '.session_id // empty')
         if [ -n "$sid" ]; then
             open_git_pane "$sid"
-            sort_later
+            sort_later --new "$sid"
         fi
     elif [ "$(rex_strip_pr "$(current_label "$sid")")" != "$label" ]; then
         rename_keeping_pr "$sid" "$label"
