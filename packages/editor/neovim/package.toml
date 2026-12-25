@@ -1,0 +1,7 @@
+schema = 1
+name = "neovim"
+description = "Neovim"
+bin = "nvim"
+providers_only = true
+
+[providers.brew]

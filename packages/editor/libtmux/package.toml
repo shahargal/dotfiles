@@ -1,0 +1,10 @@
+schema = 1
+name = "libtmux"
+description = "Python tmux library, used by tmux-window-name"
+providers_only = true
+requires = ["homebrew"]
+
+[providers.script]
+check   = "/opt/homebrew/bin/python3 -c 'import libtmux'"
+version = "/opt/homebrew/bin/python3 -c 'import importlib.metadata as m; print(m.version(\"libtmux\"))'"
+install = "/opt/homebrew/bin/brew list python3 >/dev/null 2>&1 || /opt/homebrew/bin/brew install python3; /opt/homebrew/bin/python3 -m pip install --user --break-system-packages libtmux"

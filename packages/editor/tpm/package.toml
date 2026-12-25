@@ -1,0 +1,10 @@
+schema = 1
+name = "tpm"
+description = "tmux plugin manager"
+providers_only = true
+requires = ["git"]
+
+[providers.script]
+check   = 'test -d "$HOME/.tmux/plugins/tpm"'
+version = 'git -C "$HOME/.tmux/plugins/tpm" rev-parse --short HEAD'
+install = 'git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"'

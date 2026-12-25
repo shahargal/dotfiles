@@ -1,0 +1,10 @@
+schema = 1
+name = "kv"
+description = "KoalaVim launcher and env manager"
+bin = "kv"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+git = "https://github.com/KoalaVim/kv.git"
+git_fetch_with_cli = true

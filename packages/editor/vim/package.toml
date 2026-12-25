@@ -1,0 +1,7 @@
+schema = 1
+name = "vim"
+description = "Config for the system vim"
+
+[[files]]
+src = "vimrc"
+dst = "~/.vimrc"

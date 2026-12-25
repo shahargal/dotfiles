@@ -1,0 +1,15 @@
+schema = 1
+name = "koala-config"
+description = "KoalaVim config (submodule) as ~/.config/nvim and as kv env main"
+
+[[files]]
+src = "KoalaConfig"
+dst = "~/.config/nvim"
+
+[[files]]
+src = "KoalaConfig"
+dst = "~/.config/kvim-envs/main"
+
+[[files]]
+src = "kvim.conf"
+dst = "~/.kvim.conf"

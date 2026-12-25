@@ -1,0 +1,9 @@
+schema = 1
+name = "lemmy-help"
+description = "Vim help generator"
+bin = "lemmy-help"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+features = ["cli"]

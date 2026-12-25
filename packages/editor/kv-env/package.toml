@@ -1,0 +1,11 @@
+schema = 1
+name = "kv-env"
+description = "KoalaVim plugins of kv env main"
+providers_only = true
+requires = ["kv", "neovim", "koala-config"]
+
+[providers.script]
+check       = 'test -d "$HOME/.local/share/kvim-envs/main"'
+versionless = true
+install     = "kv install"
+timeout     = "20m"

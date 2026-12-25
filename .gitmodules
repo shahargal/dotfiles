@@ -3,7 +3,7 @@
 	url = https://github.com/anishathalye/dotbot
 	ignore = dirty
 [submodule "editors/KoalaConfig"]
-	path = editors/KoalaConfig
+	path = packages/editor/koala-config/KoalaConfig
 	url = https://github.com/ofirgall/KoalaConfig.git
 	ignore = dirty
 [submodule "dotfiles/zsh-conf"]

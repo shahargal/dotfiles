@@ -1,0 +1,11 @@
+schema = 1
+name = "yazi"
+description = "File manager"
+bins = ["yazi", "ya"]
+providers_only = true
+
+[providers.brew]
+
+[[files]]
+src = "yazi"
+dst = "~/.config/yazi"

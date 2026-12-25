@@ -1,0 +1,28 @@
+schema = 1
+name = "tmux"
+bin = "tmux"
+providers_only = true
+requires = ["tpm", "libtmux", "fzf"]
+
+[providers.brew]
+
+[[files]]
+src = "tmux_conf/entrypoint.tmux"
+dst = "~/.tmux.conf"
+
+[[files]]
+src = "tmux_conf"
+dst = "~/.tmux_conf"
+
+[[files]]
+src = "tmux_conf/custom-macros"
+dst = "~/.tmux/custom-macros"
+
+# macOS ships a tmux terminfo without undercurl (Smulx, Setulc).
+[[files]]
+mode = "terminfo"
+src  = "tmux-256color.terminfo"
+when = 'os = "macos"'
+
+[hooks]
+post_install = "default-keys.sh"

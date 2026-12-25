@@ -2,4 +2,14 @@ schema = 1
 description = "Neovim, vim, tmux and yazi"
 
 packages = [
+  "neovim",
+  "koala-config",
+  "kv",
+  "kv-env",
+  "lemmy-help",
+  "vim",
+  "yazi",
+  "tmux",
+  "tpm",
+  "libtmux",
 ]
