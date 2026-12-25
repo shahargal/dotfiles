@@ -33,8 +33,26 @@ cost=$(jq_or_python '.cost.total_cost_usd' '0')
 duration_ms=$(jq_or_python '.cost.total_duration_ms' '0')
 session_limit=$(jq_or_python '.rate_limits.five_hour.used_percentage' '0' | cut -d. -f1)
 weekly_limit=$(jq_or_python '.rate_limits.seven_day.used_percentage' '0' | cut -d. -f1)
+session_name=$(jq_or_python '.session_name' '')
+[ "$session_name" = "null" ] && session_name=""
+cwd=$(jq_or_python '.workspace.current_dir' '')
+[ -z "$cwd" ] || [ "$cwd" = "null" ] && cwd=$(jq_or_python '.cwd' '')
 
-ctx_k=$((ctx_size / 1000))
+# Branch name, or short SHA when detached; empty outside a repo.
+branch=""
+if [ -n "$cwd" ] && [ -d "$cwd" ]; then
+  branch=$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)
+  [ -z "$branch" ] && branch=$(git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+fi
+
+fmt_size() {
+  if [ "$1" -ge 1000000 ]; then
+    awk -v n="$1" 'BEGIN { s = sprintf("%.1f", n / 1000000); sub(/\.0$/, "", s); print s "M" }'
+  else
+    echo "$(( $1 / 1000 ))K"
+  fi
+}
+ctx_k=$(fmt_size "${ctx_size:-0}")
 duration_min=$((duration_ms / 60000))
 
 label="$model"
@@ -52,5 +70,10 @@ fi
 
 cost_fmt=$(printf '%.2f' "$cost" 2>/dev/null || echo "$cost")
 
-printf "\033[36m%s\033[0m  ${ctx_color}%s%%\033[90m/%sK\033[0m  \033[33m\$%s \033[90m(%sm)\033[0m \033[90m|\033[0m \033[90mS:\033[0m%s%%  \033[90mW:\033[0m%s%%" \
-  "$label" "$pct" "$ctx_k" "$cost_fmt" "$duration_min" "$session_limit" "$weekly_limit"
+branch_fmt=""
+[ -n "$branch" ] && branch_fmt=$(printf '  \033[35m%s\033[0m' "$branch")
+# Session name (/rename), after the branch.
+[ -n "$session_name" ] && branch_fmt+=$(printf '  \033[34m%s\033[0m' "$session_name")
+
+printf "\033[36m%s\033[0m%s  ${ctx_color}%s%%\033[90m/%s\033[0m  \033[33m\$%s \033[90m(%sm)\033[0m \033[90m|\033[0m \033[90mS:\033[0m%s%%  \033[90mW:\033[0m%s%%" \
+  "$label" "$branch_fmt" "$pct" "$ctx_k" "$cost_fmt" "$duration_min" "$session_limit" "$weekly_limit"

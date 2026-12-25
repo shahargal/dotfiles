@@ -1,93 +1,77 @@
 #!/usr/bin/env bash
-# Cursor CLI status line - Starship-style line
-# Format: branch | 󰧑 model | ▓▓░░░░░░░░ NN% | Xm Ys | +A -R
+# Cursor CLI status line, styled like dotfiles/claude/statusline-command.sh.
+# Format: <model> [<params>] [Max]  <branch>  <session>  NN%/SIZE (K or M)  (Xm)
+# Cursor's payload has no cost or rate-limit fields, so those parts are omitted.
 
 input=$(cat)
+fmt_size() {
+  if [ "$1" -ge 1000000 ]; then
+    awk -v n="$1" 'BEGIN { s = sprintf("%.1f", n / 1000000); sub(/\.0$/, "", s); print s "M" }'
+  else
+    echo "$(( $1 / 1000 ))K"
+  fi
+}
+get() { jq -r "$1 // empty" <<<"$input"; }
 
-cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // ""')
-model=$(echo "$input" | jq -r '.model.display_name // ""')
-transcript=$(echo "$input" | jq -r '.transcript_path // empty')
-used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+model=$(get '.model.display_name')
+params=$(get '.model.param_summary')
+max_mode=$(get '.model.max_mode')
+pct=$(get '.context_window.used_percentage')
+ctx_size=$(get '.context_window.context_window_size')
+transcript=$(get '.transcript_path')
+session_id=$(get '.session_id')
+session_name=$(get '.session_name')
+cwd=$(get '.workspace.current_dir // .cwd')
 
-branch=""
+label="${model:-unknown}"
+# display_name often already ends with the params ("Grok 4.7 500K High").
+[ -n "$params" ] && [[ "$model" != *"$params"* ]] && label="$label $params"
+[ "$max_mode" = "true" ] && [[ "$model" != *Max* ]] && label="$label Max"
+
+out=$(printf '\033[36m%s\033[0m' "$label")
+
+# Branch name, or short SHA when detached; empty outside a repo.
 if [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    branch=$(git -C "$cwd" --no-optional-locks symbolic-ref --short HEAD 2>/dev/null ||
-             git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+  branch=$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)
+  [ -z "$branch" ] && branch=$(git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+  [ -n "$branch" ] && out+=$(printf '  \033[35m%s\033[0m' "$branch")
+fi
+# Chat name, after the branch.
+[ -n "$session_name" ] && out+=$(printf '  \033[34m%s\033[0m' "$session_name")
+
+if [ -n "$pct" ]; then
+  pct=$(printf '%.0f' "$pct")
+  if [ "$pct" -ge 80 ]; then
+    ctx_color='\033[31m'
+  elif [ "$pct" -ge 60 ]; then
+    ctx_color='\033[33m'
+  else
+    ctx_color='\033[32m'
+  fi
+  out+=$(printf "  ${ctx_color}%s%%\033[0m" "$pct")
+  [ -n "$ctx_size" ] && out+=$(printf '\033[90m/%s\033[0m' "$(fmt_size "$ctx_size")")
 fi
 
-duration_ms=""
-if [ -n "$transcript" ] && [ -f "$transcript" ]; then
-    if [ "$(uname -s)" = "Darwin" ]; then
-        start=$(stat -f %B "$transcript" 2>/dev/null)
-        if [ -z "$start" ] || [ "$start" = "0" ]; then
-            start=$(stat -f %m "$transcript" 2>/dev/null)
-        fi
-    else
-        start=$(stat -c %W "$transcript" 2>/dev/null)
-        if [ -z "$start" ] || [ "$start" = "-" ] || [ "$start" = "0" ]; then
-            start=$(stat -c %Y "$transcript" 2>/dev/null)
-        fi
-    fi
-    if [ -n "$start" ] && [ "$start" -gt 0 ] 2>/dev/null; then
-        duration_ms=$(( ($(date +%s) - start) * 1000 ))
-    fi
+# Session duration: Cursor doesn't report it. Use the transcript's (or its
+# folder's) creation time; before either exists, remember when we first saw
+# this session.
+birth() { stat -f %B "$1" 2>/dev/null || stat -c %W "$1" 2>/dev/null; }
+start=""
+for f in "$transcript" "$(dirname "$transcript")"; do
+  if [ -n "$transcript" ] && [ -e "$f" ]; then
+    start=$(birth "$f")
+    break
+  fi
+done
+if [ -z "$start" ] && [ -n "$session_id" ]; then
+  stamp="${TMPDIR:-/tmp}/cursor-statusline/$session_id"
+  if [ ! -f "$stamp" ]; then
+    mkdir -p "${stamp%/*}" && date +%s >"$stamp"
+  fi
+  start=$(cat "$stamp" 2>/dev/null)
+fi
+if [ -n "$start" ] && [ "$start" -gt 0 ] 2>/dev/null; then
+  out+=$(printf '  \033[90m(%sm)\033[0m' "$(( ($(date +%s) - start) / 60 ))")
 fi
 
-lines_added=""
-lines_removed=""
-if [ -n "$cwd" ] && [ -n "$branch" ]; then
-    shortstat=$(git -C "$cwd" --no-optional-locks diff --shortstat HEAD 2>/dev/null)
-    lines_added=$(echo "$shortstat" | grep -oE '[0-9]+ insertion' | grep -oE '[0-9]+')
-    lines_removed=$(echo "$shortstat" | grep -oE '[0-9]+ deletion' | grep -oE '[0-9]+')
-fi
-
-TEAL='\033[38;2;58;224;180m'
-GREEN='\033[38;2;7;181;22m'
-RED='\033[38;2;255;85;85m'
-RESET='\033[0m'
-
-output=""
-
-if [ -n "$branch" ]; then
-    output+="$(printf "${TEAL}%s${RESET}" "$branch")"
-fi
-
-if [ -n "$model" ]; then
-    output+=" | 󰧑 $model"
-fi
-
-if [ -n "$used_pct" ]; then
-    used_int=$(printf '%.0f' "$used_pct")
-    bar_width=10
-    filled=$((used_int * bar_width / 100))
-    empty=$((bar_width - filled))
-    BAR_COLOR='\033[38;2;200;200;200m'
-    DIM='\033[38;2;100;100;100m'
-    bar=""
-    [ "$filled" -gt 0 ] && bar+="$(printf "${BAR_COLOR}%*s" "$filled" "" | sed "s/ /▓/g")$(printf "${RESET}")"
-    [ "$empty" -gt 0 ] && bar+="$(printf "${DIM}%*s" "$empty" "" | sed "s/ /░/g")$(printf "${RESET}")"
-    output+=" | ${bar} ${used_int}%"
-fi
-
-if [ -n "$duration_ms" ]; then
-    total_secs=$((duration_ms / 1000))
-    hours=$((total_secs / 3600))
-    mins=$(( (total_secs % 3600) / 60 ))
-    secs=$((total_secs % 60))
-    if [ "$hours" -gt 0 ]; then
-        output+=" | ${hours}h${mins}m${secs}s"
-    elif [ "$mins" -gt 0 ]; then
-        output+=" | ${mins}m${secs}s"
-    else
-        output+=" | ${secs}s"
-    fi
-fi
-
-if [ -n "$lines_added" ] || [ -n "$lines_removed" ]; then
-    diff_str=""
-    [ -n "$lines_added" ] && [ "$lines_added" -gt 0 ] && diff_str+="$(printf "${GREEN}+%s${RESET}" "$lines_added")"
-    [ -n "$lines_removed" ] && [ "$lines_removed" -gt 0 ] && diff_str+="$(printf " ${RED}-%s${RESET}" "$lines_removed")"
-    [ -n "$diff_str" ] && output+=" | $diff_str"
-fi
-
-printf "%b" "$output"
+printf '%s' "$out"

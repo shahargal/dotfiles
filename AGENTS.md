@@ -55,6 +55,10 @@ Config and scripts live in `dotfiles/mac/aerospace/`.
 - Grok: reports its status to Rex natively (OSC 7501), so don't add status hooks, but not its resume command (OSC 7577). `dotfiles/grok/rex-resume.sh`, registered by `dotfiles/grok/hooks/rex.json` (→ `~/.grok/hooks/rex.json`) on SessionStart / UserPromptSubmit, reports `grok --resume <session id>`, trusted by init.lua's `grok` rule. Grok also scans `~/.cursor/hooks.json`; `install_scripts/mac/install_grok_hooks.sh` turns that off (`[compat.cursor] hooks = false`).
 - Validate with `rex config check` (needs a server/CLI new enough for `rex.set`, API rev ≥ 37).
 
+### Agent status lines
+
+Claude (`dotfiles/claude/statusline-command.sh`), Cursor (`dotfiles/cursor/statusline.sh`), Grok (`dotfiles/grok/statusline.sh`, a `[ui.status_line]` command set by `install_scripts/mac/install_grok_statusline.sh`) and Codex (`dotfiles/codex/statusline.py`) share one format: model, branch, session name, context %, then cost/duration/limits where available. No Nerd Font glyphs. Codex has no command status line: `statusline.py` is an MCP stdio server (Codex's `create-statusline` protocol), registered and selected (`tui.status_line_provider`, feature `tui_extensions_statusline`) by `install_scripts/mac/install_codex_statusline.sh`. Change one, change them all.
+
 ### Keybindings
 
 All keybindings are Linux/Hyprland-native. macOS achieves parity via Karabiner translation. See `KEYBINDINGS.md` for the full reference.
