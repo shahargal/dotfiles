@@ -401,7 +401,7 @@ bind(P .. "shift+a", "client.sidebar.activity.by_priority")
 bind("ctrl+m", "client.sidebar.toggle") -- if this eats Enter, switch to P.."m"
 bind(P .. "r", "client.config.reload")
 bind(P .. "space", "pane.go_to")        -- herdr-navigator -> Go to Anything
-bind("alt+c", "pane.copy_mode.enter")   -- herdr copy_mode
+bind("alt+c", "copy_mode_start")        -- herdr copy_mode (keys: see Copy mode below)
 bind(P .. "/", "client.find.open")
 
 -- herdr-last-tab / herdr-navigator jump-back: Rex keeps a focus history
@@ -460,6 +460,88 @@ popup("ez_note_popup", "Note", 0.65, { "zsh", "-ic", "ez session note open" })
 bind(P .. "e", "ez_popup")
 bind(P .. "shift+e", "ez_all_popup")
 bind(P .. "n", "ez_note_popup")
+
+---------------------------------------------------------------------------
+-- Copy mode: tmux/emacs-style keys instead of Rex's built-in vim ones.
+-- Rex has no copy-mode key table, so alt+c enters copy mode AND an exclusive
+-- Rex mode "copy" holding these keys; every exit path leaves both.
+---------------------------------------------------------------------------
+local function cm(action, args) return { action = action, args = args or {} } end
+
+rex.action{
+  name = "copy_mode_start",
+  title = "Copy Mode (tmux keys)",
+  run = function()
+    rex.client.queue("pane.copy_mode.enter", {})
+    rex.client.queue("client.mode.enter", { name = "copy" })
+    return true
+  end,
+}
+
+-- Run one copy-mode action, then leave copy mode and the "copy" Rex mode.
+local function copy_and_leave(name, title, action)
+  rex.action{
+    name = name,
+    title = title,
+    run = function()
+      rex.client.queue(action, {})
+      rex.client.queue("client.mode.exit", {})
+      return true
+    end,
+  }
+end
+copy_and_leave("copy_mode_yank", "Copy Selection and Leave Copy Mode", "pane.copy_mode.yank")
+copy_and_leave("copy_mode_yank_eol", "Copy to End of Line and Leave Copy Mode", "pane.copy_mode.copy_to_line_end")
+copy_and_leave("copy_mode_cancel", "Leave Copy Mode", "pane.copy_mode.exit")
+
+-- Not exclusive: unbound keys fall through to Rex's own copy mode (which
+-- already keeps them out of the shell), so typing a search query still works.
+
+local copy_keys = {
+  -- leave
+  enter = cm("copy_mode_yank"),            -- copy selection
+  ["alt+w"] = cm("copy_mode_yank"),        -- tmux emacs copy
+  ["cmd+c"] = cm("copy_mode_yank"),
+  ["ctrl+k"] = cm("copy_mode_yank_eol"),   -- copy to end of line
+  escape = cm("copy_mode_cancel"),
+  q = cm("copy_mode_cancel"),
+  ["ctrl+g"] = cm("copy_mode_cancel"),     -- tmux emacs cancel
+
+  -- mark (press again to clear)
+  space = cm("pane.copy_mode.select", { mode = "char" }),
+  ["ctrl+space"] = cm("pane.copy_mode.select", { mode = "char" }),
+  ["shift+space"] = cm("pane.copy_mode.select", { mode = "line" }),
+  ["alt+space"] = cm("pane.copy_mode.select", { mode = "block" }),  -- rectangle
+  ["ctrl+x"] = cm("pane.copy_mode.swap_ends"),
+
+  -- search
+  ["ctrl+s"] = cm("pane.copy_mode.search", { direction = "forward" }),
+  ["ctrl+r"] = cm("pane.copy_mode.search", { direction = "backward" }),
+  f3 = cm("pane.copy_mode.search_again", { direction = "same" }),
+  ["shift+f3"] = cm("pane.copy_mode.search_again", { direction = "opposite" }),
+}
+
+-- Motions: plain key moves; with shift it also starts/extends a selection.
+local motions = {
+  left = "left", right = "right", up = "up", down = "down",
+  ["ctrl+left"] = "word_backward", ["ctrl+right"] = "word_forward",
+  ["alt+left"] = "word_backward", ["alt+right"] = "word_forward",
+  ["ctrl+up"] = "paragraph_backward", ["ctrl+down"] = "paragraph_forward",
+  home = "line_start", ["end"] = "line_end",
+  ["ctrl+a"] = "line_start", ["ctrl+e"] = "line_end",
+  pageup = "page_up", pagedown = "page_down",
+  ["ctrl+home"] = "history_top", ["ctrl+end"] = "history_bottom",
+}
+for key, to in pairs(motions) do
+  copy_keys[key] = cm("pane.copy_mode.move", { to = to })
+  -- shift goes after ctrl/alt: ctrl+shift+left
+  local shifted = key:find("+", 1, true) and key:gsub("^(%a+)%+", "%1+shift+") or ("shift+" .. key)
+  copy_keys[shifted] = cm("pane.copy_mode.move", { to = to, select = true })
+end
+
+for key, b in pairs(copy_keys) do
+  rex.bind("copy/" .. key, b.action, b.args)
+end
 
 ---------------------------------------------------------------------------
 -- Edit scrollback in nvim (herdr edit_scrollback, prefix+c)
