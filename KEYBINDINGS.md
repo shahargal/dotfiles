@@ -112,6 +112,28 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Prefix + W | Set window color tag |
 | Prefix + n | Session notes popup |
 
+## Herdr app
+
+`packages/terminal/herdr-app/keys.json`; Alt+F1 in the app shows them all. The Alt and Ctrl+hjkl keys match Rex and tmux, and go to nvim when it is focused.
+
+| Binding | Action |
+|---|---|
+| Alt+e / Alt+o | Split right / down |
+| Alt+w / Alt+z / Alt+t | Close pane / zoom / new tab |
+| Alt+1-9, Alt+, / Alt+. | Go to tab, previous / next tab |
+| Ctrl+hjkl | Focus pane |
+| Ctrl+, / Ctrl+. | Previous / next space |
+| Alt+c | Copy mode |
+| Ctrl+Space | Command palette (Karabiner sends Cmd+Shift+P, as in Rex) |
+| Ctrl+Shift+Space | Extrakto |
+| Prefix + e / Shift+e | ez popup: repos / all sessions |
+| Prefix + p / Shift+p | PR panel / refresh |
+| Prefix + g | Reviewr |
+| Prefix + n | Note popup |
+| Prefix + r / Shift+r | Reload / resume an agent chat |
+| Prefix + u | Open a URL from the screen |
+| Prefix + Shift+hjkl / Ctrl+hjkl | Swap / resize pane |
+
 ## Ghostty
 
 | Binding | Action |

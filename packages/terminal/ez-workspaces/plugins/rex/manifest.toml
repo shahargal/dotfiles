@@ -1,4 +1,4 @@
-name = "rex"
+name = "rex-local"
 version = "0.1.0"
 description = "Manages Rex sessions for ez sessions"
 hooks = [

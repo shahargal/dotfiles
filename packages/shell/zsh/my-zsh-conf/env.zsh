@@ -98,3 +98,11 @@ export AWS_PROFILE=dev
 
 [[ -f "$HOME/secrets.zsh" ]] && source "$HOME/secrets.zsh"
 
+
+# ez's herdr plugin opens sessions in the Herdr app when the app is running. Inside Rex it must not:
+# ez runs every plugin on session enter, so each session picked in Rex would open there too.
+if [[ -n "${REX_BLOCK:-}" && -z "${HC_TERMINAL_ID:-}" ]]; then
+	export EZ_HERDR_BACKEND=tui
+else
+	unset EZ_HERDR_BACKEND
+fi

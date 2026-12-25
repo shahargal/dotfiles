@@ -5,22 +5,25 @@ bin = "ez"
 providers_only = true
 requires = ["rust"]
 
-[providers.cargo]
-git = "https://github.com/KoalaVim/ez-workspaces"
+# From a clone, held at min_rev or newer: that is the first version checked with the Herdr app (its
+# herdr plugin talks to the app, and the app's mods need `ez repo list --json`).
+[providers.git]
+url     = "https://github.com/KoalaVim/ez-workspaces.git"
+dst     = "~/workspace/personal/ez-workspaces"
+branch  = "main"
+min_rev = "a315b76"
+build   = "cargo install --locked --path ."
+check   = 'test -x "$HOME/.cargo/bin/ez"'
 
 [[files]]
 src = "config.toml"
 dst = "{app_support}/ez/config.toml"
 
 # One link per file: ez skips plugin folders that are symlinks.
-
-[[files]]
-src = "plugins/herdr/herdr-plugin"
-dst = "{app_support}/ez/plugins/herdr/herdr-plugin"
-
-[[files]]
-src = "plugins/herdr/manifest.toml"
-dst = "{app_support}/ez/plugins/herdr/manifest.toml"
+#
+# ez rewrites the plugins it ships (herdr, rex, git-worktree, ...) whenever a file differs from its
+# own copy, straight through a link. So never link into those folders: herdr is ez's own copy, and
+# our rex plugin lives in plugins/rex-local, enabled in config.toml instead of ez's rex.
 
 [[files]]
 src = "plugins/release/manifest.toml"
@@ -32,20 +35,20 @@ dst = "{app_support}/ez/plugins/release/release-plugin"
 
 [[files]]
 src = "plugins/rex/manifest.toml"
-dst = "{app_support}/ez/plugins/rex/manifest.toml"
+dst = "{app_support}/ez/plugins/rex-local/manifest.toml"
 
 [[files]]
 src = "plugins/rex/rex-lib.sh"
-dst = "{app_support}/ez/plugins/rex/rex-lib.sh"
+dst = "{app_support}/ez/plugins/rex-local/rex-lib.sh"
 
 [[files]]
 src = "plugins/rex/rex-plugin"
-dst = "{app_support}/ez/plugins/rex/rex-plugin"
+dst = "{app_support}/ez/plugins/rex-local/rex-plugin"
 
 [[files]]
 src = "plugins/rex/rex-pr-badges"
-dst = "{app_support}/ez/plugins/rex/rex-pr-badges"
+dst = "{app_support}/ez/plugins/rex-local/rex-pr-badges"
 
 [[files]]
 src = "plugins/rex/rex-sort-sessions"
-dst = "{app_support}/ez/plugins/rex/rex-sort-sessions"
+dst = "{app_support}/ez/plugins/rex-local/rex-sort-sessions"

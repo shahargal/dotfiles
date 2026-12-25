@@ -22,7 +22,8 @@ unset OSC7577_TOKEN
 # hook did, so approval behaviour doesn't change.
 [ "$event" = shell-before ] && printf '{"permission":"ask"}\n'
 
-[ -n "${REX_BLOCK:-}" ] || exit 0
+# Rex or the Herdr app (hc), which reads the same reports.
+[ -n "${REX_BLOCK:-}${HC_TERMINAL_ID:-}" ] || exit 0
 
 # The hook's stdout is captured by Cursor, so find the agent's tty by walking
 # up the process tree.

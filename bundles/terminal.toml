@@ -6,6 +6,8 @@ packages = [
   "ghostty-shaders",
   "rex",
   "herdr",
+  "herdr-core",
+  "herdr-app",
   "extrakto-herdr",
   "herdr-automatic-rename",
   "herdr-navigator",

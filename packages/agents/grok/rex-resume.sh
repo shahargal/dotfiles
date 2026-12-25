@@ -20,7 +20,8 @@ input=$(cat 2>/dev/null)
 # Keep the token out of every child's environment.
 token=${OSC7577_TOKEN:-}
 unset OSC7577_TOKEN
-[ -n "${REX_BLOCK:-}" ] && [ -n "$token" ] || exit 0
+# Rex or the Herdr app (hc), which takes the same report.
+[ -n "${REX_BLOCK:-}${HC_TERMINAL_ID:-}" ] && [ -n "$token" ] || exit 0
 
 # A subagent's prompt fires the hook too; its session isn't the one to resume.
 IFS=$'\t' read -r session cwd < <(jq -r '

@@ -155,3 +155,7 @@ Private files, by name only, never read or committed: `~/secrets.zsh`, `~/.git_u
 4. To go back: `~/dotfiles-backup/rollback.sh`. Installed tools stay.
 
 After the switch, old untracked folders stay in `~/dotfiles` (`dotfiles/zsh-conf`, `dotfiles/ghostty`, `dotfiles/herdr`, `editors/KoalaConfig`, `aerospace-scripts`, `herdr-last-tab`). Delete them once everything works.
+
+## 8. Herdr app beside Rex (2026-12-25)
+
+Added `herdr-core`, `herdr-app` and `zoxide`. ez now follows its latest `main` (at least `a315b76`) and brings its own herdr plugin, so ours was deleted; our Rex plugin is installed as `rex-local`. The files from before are in `~/dotfiles-backup/before-herdr/`.

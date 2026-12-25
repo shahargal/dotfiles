@@ -168,7 +168,7 @@ bind(P .. "x", "session.close")
 -- see the ez rex plugin's rex-pr-badges. Refreshed (throttled) on switching
 -- with these keys, now on prefix+shift+p, and every 2 min by a watcher
 -- started here.
-local PR_BADGES = HOME .. "/Library/Application Support/ez/plugins/rex/rex-pr-badges"
+local PR_BADGES = HOME .. "/Library/Application Support/ez/plugins/rex-local/rex-pr-badges"
 
 -- Run argv in the background. rex.exec.start's process dies with the script,
 -- so detach it through a shell instead.
@@ -378,7 +378,7 @@ end
 -- Sidebar: order is manual (rex session move / drag), like herdr. The ez rex
 -- plugin's rex-sort-sessions only keeps each repo's sessions together under
 -- its root session; prefix+s re-applies that after moving things by hand.
-local SORT_SESSIONS = HOME .. "/Library/Application Support/ez/plugins/rex/rex-sort-sessions"
+local SORT_SESSIONS = HOME .. "/Library/Application Support/ez/plugins/rex-local/rex-sort-sessions"
 rex.action{
   name = "sort_sessions",
   title = "Sort Sessions by Repo",

@@ -1,0 +1,12 @@
+schema = 1
+name = "herdr-core"
+description = "hc: runs the terminals of the Herdr 2 app (herdr-app), which does not bundle it"
+bin = "herdr-core"
+providers_only = true
+
+# The official release. `hc update` updates it and keeps running terminals alive.
+[providers.script]
+check   = 'test -x "$HOME/.local/bin/herdr-core"'
+version = "\"$HOME/.local/bin/herdr-core\" --version | awk '{print $NF}'"
+install = "sh {fetched}"
+fetch   = { url = "https://releases.herdr.dev/core/install.sh" }

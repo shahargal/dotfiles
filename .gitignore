@@ -14,3 +14,5 @@ playgrounds/*
 !playgrounds/generate.sh
 wip-submodules
 packages/desktop/aerospace-switcher/.build
+# Type files the Herdr app writes into each mod
+packages/terminal/herdr-app/mods/**/gpui-kit.d.ts

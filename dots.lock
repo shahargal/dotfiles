@@ -208,12 +208,11 @@ by_rev = "7128134f"
 [[pkg]]
 name = "ez-workspaces"
 platform = "*"
-provider = "cargo"
-version = "1.0.0"
-rev = "https://github.com/KoalaVim/ez-workspaces#1a3b8e35122a67b648743e67812ae823c8ccc023"
-source = "git+https://github.com/KoalaVim/ez-workspaces"
-locked_at = "2026-12-25T19:37:25Z"
-by_rev = "7128134f"
+provider = "git"
+rev = "a315b76466b4a761c2da670ae96c50e74db5c56b"
+source = "git+https://github.com/KoalaVim/ez-workspaces.git"
+locked_at = "2026-12-25T21:14:32Z"
+by_rev = "316cd895"
 
 [[pkg]]
 name = "eza"
@@ -336,12 +335,28 @@ locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
 [[pkg]]
+name = "herdr-app"
+platform = "macos-27.3/aarch64"
+provider = "brew"
+version = "0.1.21"
+locked_at = "2026-12-25T21:14:32Z"
+by_rev = "316cd895"
+
+[[pkg]]
 name = "herdr-automatic-rename"
 platform = "*"
 provider = "herdr-plugin"
 rev = "d567eea62669477fc4618e9cd0ea53bcc8cc8225"
 locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
+
+[[pkg]]
+name = "herdr-core"
+platform = "macos-27.3/aarch64"
+provider = "script"
+version = "0.1.23"
+locked_at = "2026-12-25T21:14:32Z"
+by_rev = "316cd895"
 
 [[pkg]]
 name = "herdr-navigator"
@@ -659,6 +674,19 @@ version = "0.15.2"
 locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
+[[pkg]]
+name = "zoxide"
+platform = "macos-27.3/aarch64"
+provider = "brew"
+version = "0.11.0"
+locked_at = "2026-12-25T21:14:32Z"
+by_rev = "316cd895"
+
+[[content]]
+item = "fetch:herdr-core"
+url = "https://releases.herdr.dev/core/install.sh"
+sha256 = "9d29a920d796d11b00fde9ab0958b616179d88acc25edf0fde8b574bde0227d2"
+
 [[content]]
 item = "pkg:0xproto-nerd-font"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
@@ -746,8 +774,8 @@ tree = "sha256:ebc2878196eecaa65abb2c67af2c283e6019e6b098247e568c77b26cd7de3a3a"
 
 [[content]]
 item = "pkg:claude"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:3d3ac274d7ca931257e1c802c2637ec045ec3c05094cc86c2e9ad19bda70dce7"
+rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
+tree = "sha256:552916ea728735c52dbff44041948f3bfcfc805ea90e180ba3fcde50414c7985"
 
 [[content]]
 item = "pkg:codex"
@@ -818,6 +846,11 @@ tree = "sha256:21709105caf376976df02a6e9f965eb76a0bb6fa119649797330a7cf22689221"
 item = "pkg:eza"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:0d263328b02ee2ee438d5ef97ecd9d7ecda93816a496b4d9d66eeb6530450b14"
+
+[[content]]
+item = "pkg:fast-resume"
+rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
+tree = "sha256:c1a090df95175526f083884b3249628cd1a311cdb76c40ef14c06581e8ddf861"
 
 [[content]]
 item = "pkg:fd"
@@ -1010,6 +1043,16 @@ rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:2a8e7be53cf87c79e03841e06a2ce388abcd2c15fd3ade5da3a8ae451e26fcdc"
 
 [[content]]
+item = "pkg:markdown-preview"
+rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
+tree = "sha256:7adc3c71234fa1a1d3b161c4a8590eb45343b6d913cb21aee7b7e95598d59675"
+
+[[content]]
+item = "pkg:mdp"
+rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
+tree = "sha256:6cd10e97591644e37d742a72f45cf08da2eb9dad86a1be2b44cc1b10fd5dcb14"
+
+[[content]]
 item = "pkg:neovim"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:697fdba85ac30c7e903139ee67fe63ba0008b8a232dc0ca788869b6cdebb0c85"
@@ -1043,6 +1086,11 @@ tree = "sha256:ddeacf246df3d57ac96910ab7200da8b940f13895eb470965a59d2394161141a"
 item = "pkg:pi-skills"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:6966d8508c1b5ce92e77e9945577efe6ea8c2d719b837be397b117ca7be8824b"
+
+[[content]]
+item = "pkg:pik"
+rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
+tree = "sha256:edae63875849788080f851182d4ce74b003dd44240b743bf334b418484b90333"
 
 [[content]]
 item = "pkg:profile"

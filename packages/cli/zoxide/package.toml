@@ -1,0 +1,7 @@
+schema = 1
+name = "zoxide"
+description = "Remembers visited folders (the Herdr app's navigator lists them)"
+bin = "zoxide"
+providers_only = true
+
+[providers.brew]

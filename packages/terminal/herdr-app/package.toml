@@ -1,0 +1,128 @@
+schema = 1
+name = "herdr-app"
+description = "Herdr 2 desktop app (official build), on trial beside Rex"
+bin = "herdr-app"
+providers_only = true
+requires = ["herdr-core"]
+
+[providers.brew]
+cask = true
+
+# ~/.config/herdr-app is a real directory: the app keeps its state there. It writes
+# settings.json and keys.json through the links.
+[[files]]
+src = "settings.json"
+dst = "~/.config/herdr-app/settings.json"
+
+[[files]]
+src = "keys.json"
+dst = "~/.config/herdr-app/keys.json"
+
+# Look and mods from Ofir's dotfiles (ofirgall/dotfiles, packages/herdr/herdr-app), without the ones
+# that need his fork of the app (easymotion, fork, sizes) and with our font for the icons. Edits:
+# tree-sidebar calls tabLayout (fork only) only if it exists; popup's reload never runs dots apply and
+# its ez always targets the app; pull-requests has a refresh command; copy-mode also takes the keys of
+# Rex's copy mode. mods/reviewr is ours.
+# A changed mod loads after an app restart.
+[[files]]
+src = "themes/ofirkai.json"
+dst = "~/.config/herdr-app/themes/ofirkai.json"
+
+[[files]]
+src = "layouts/ofir.json"
+dst = "~/.config/herdr-app/layouts/ofir.json"
+
+[[files]]
+src = "mods/tree-sidebar"
+dst = "~/.config/herdr-app/mods/tree-sidebar"
+
+[[files]]
+src = "mods/pull-requests"
+dst = "~/.config/herdr-app/mods/pull-requests"
+
+[[files]]
+src = "mods/tab-status"
+dst = "~/.config/herdr-app/mods/tab-status"
+
+[[files]]
+src = "mods/sidebar-header"
+dst = "~/.config/herdr-app/mods/sidebar-header"
+
+[[files]]
+src = "mods/sidebar-footer"
+dst = "~/.config/herdr-app/mods/sidebar-footer"
+
+[[files]]
+src = "mods/nvim-aware"
+dst = "~/.config/herdr-app/mods/nvim-aware"
+
+[[files]]
+src = "mods/popup"
+dst = "~/.config/herdr-app/mods/popup"
+
+[[files]]
+src = "mods/copy-mode"
+dst = "~/.config/herdr-app/mods/copy-mode"
+
+[[files]]
+src = "mods/reviewr"
+dst = "~/.config/herdr-app/mods/reviewr"
+
+[[files]]
+src = "mods/history"
+dst = "~/.config/herdr-app/mods/history"
+
+[[files]]
+src = "mods/extrakto"
+dst = "~/.config/herdr-app/mods/extrakto"
+
+[[files]]
+src = "mods/navigator"
+dst = "~/.config/herdr-app/mods/navigator"
+
+[[files]]
+src = "mods/auto-rename"
+dst = "~/.config/herdr-app/mods/auto-rename"
+
+[[files]]
+src = "mods/notify"
+dst = "~/.config/herdr-app/mods/notify"
+
+[[files]]
+src = "mods/new-tab"
+dst = "~/.config/herdr-app/mods/new-tab"
+
+[[files]]
+src = "mods/new-space"
+dst = "~/.config/herdr-app/mods/new-space"
+
+[[files]]
+src = "mods/ez-worktree"
+dst = "~/.config/herdr-app/mods/ez-worktree"
+
+[[files]]
+src = "mods/group-name"
+dst = "~/.config/herdr-app/mods/group-name"
+
+[[files]]
+src = "mods/chat-dialog"
+dst = "~/.config/herdr-app/mods/chat-dialog"
+
+[[files]]
+src = "mods/term-menu"
+dst = "~/.config/herdr-app/mods/term-menu"
+
+[[files]]
+src = "mods/keybinds"
+dst = "~/.config/herdr-app/mods/keybinds"
+
+[[files]]
+src = "mods/resume"
+dst = "~/.config/herdr-app/mods/resume"
+
+# shared.json is the app's own state: start on the ofir layout, never touch an existing one.
+[hooks]
+post_files = '''
+f="$HOME/.config/herdr-app/shared.json"
+[ -e "$f" ] || printf '{"layout":"ofir"}\n' > "$f"
+'''

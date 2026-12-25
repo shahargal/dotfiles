@@ -50,7 +50,7 @@ enabled = [
     "cursor-trusted-workspace",
     "kv",
     "herdr",
-    "rex",
+    "rex-local",
     "release",
 ]
 
