@@ -1,0 +1,7 @@
+schema = 1
+name = "hop"
+description = "Config for hop. hop itself is not installed by anything here"
+
+[[files]]
+src = "config.toml"
+dst = "~/.config/hop/config.toml"

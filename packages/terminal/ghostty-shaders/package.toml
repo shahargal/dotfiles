@@ -1,0 +1,10 @@
+schema = 1
+name = "ghostty-shaders"
+description = "Cursor shaders for Ghostty"
+requires = ["git"]
+providers_only = true
+
+[providers.script]
+check   = 'test -d "$HOME/.config/ghostty/shaders/.git"'
+version = 'git -C "$HOME/.config/ghostty/shaders" rev-parse --short HEAD'
+install = 'git clone https://github.com/ofirgall/ghostty-cursor-shaders "$HOME/.config/ghostty/shaders"'

@@ -1,0 +1,5 @@
+# reviewr plugin config, symlinked to
+#   ~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml
+# Auto-open is handled by the local git-pane-layout plugin so the pane can be
+# sized. Manual toggle/open actions ignore this flag.
+auto_open = false

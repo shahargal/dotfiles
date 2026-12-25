@@ -1,0 +1,51 @@
+schema = 1
+name = "ez-workspaces"
+description = "ez session manager, its config and plugins"
+bin = "ez"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+git = "https://github.com/KoalaVim/ez-workspaces"
+
+[[files]]
+src = "config.toml"
+dst = "{app_support}/ez/config.toml"
+
+# One link per file: ez skips plugin folders that are symlinks.
+
+[[files]]
+src = "plugins/herdr/herdr-plugin"
+dst = "{app_support}/ez/plugins/herdr/herdr-plugin"
+
+[[files]]
+src = "plugins/herdr/manifest.toml"
+dst = "{app_support}/ez/plugins/herdr/manifest.toml"
+
+[[files]]
+src = "plugins/release/manifest.toml"
+dst = "{app_support}/ez/plugins/release/manifest.toml"
+
+[[files]]
+src = "plugins/release/release-plugin"
+dst = "{app_support}/ez/plugins/release/release-plugin"
+
+[[files]]
+src = "plugins/rex/manifest.toml"
+dst = "{app_support}/ez/plugins/rex/manifest.toml"
+
+[[files]]
+src = "plugins/rex/rex-lib.sh"
+dst = "{app_support}/ez/plugins/rex/rex-lib.sh"
+
+[[files]]
+src = "plugins/rex/rex-plugin"
+dst = "{app_support}/ez/plugins/rex/rex-plugin"
+
+[[files]]
+src = "plugins/rex/rex-pr-badges"
+dst = "{app_support}/ez/plugins/rex/rex-pr-badges"
+
+[[files]]
+src = "plugins/rex/rex-sort-sessions"
+dst = "{app_support}/ez/plugins/rex/rex-sort-sessions"

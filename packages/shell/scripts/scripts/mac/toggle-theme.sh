@@ -2,7 +2,6 @@
 set -e
 
 INDICATOR="$HOME/.light_theme"
-HERDR_CONFIG="$HOME/dotfiles/dotfiles/herdr"
 
 current_mode() {
     if [ -f "$INDICATOR" ]; then echo "light"; else echo "dark"; fi
@@ -18,11 +17,10 @@ switch_to_dark() {
 
     osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' 2>/dev/null || true
 
-    ln -sf theme-dark-config.toml "$HERDR_CONFIG/theme-config.toml"
-    bash ~/dotfiles/dotfiles/herdr/generate-config.sh mac
-    herdr server reload-config 2>/dev/null || true
-
+    # generate-config.sh picks the theme by this file
     rm -f "$INDICATOR"
+    bash ~/.config/herdr/conf.d/generate-config.sh mac
+    herdr server reload-config 2>/dev/null || true
 
     echo "Dark mode active."
 }
@@ -37,11 +35,10 @@ switch_to_light() {
 
     osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' 2>/dev/null || true
 
-    ln -sf theme-light-config.toml "$HERDR_CONFIG/theme-config.toml"
-    bash ~/dotfiles/dotfiles/herdr/generate-config.sh mac
-    herdr server reload-config 2>/dev/null || true
-
+    # generate-config.sh picks the theme by this file
     touch "$INDICATOR"
+    bash ~/.config/herdr/conf.d/generate-config.sh mac
+    herdr server reload-config 2>/dev/null || true
 
     echo "Light mode active."
 }

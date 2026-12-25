@@ -1,0 +1,8 @@
+schema = 1
+name = "extrakto-herdr"
+description = "herdr plugin"
+requires = ["herdr"]
+providers_only = true
+
+[providers.herdr-plugin]
+source = "ofirgall/extrakto-herdr"

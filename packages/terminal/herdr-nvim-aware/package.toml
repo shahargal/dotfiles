@@ -1,0 +1,8 @@
+schema = 1
+name = "herdr-nvim-aware"
+description = "herdr plugin"
+requires = ["herdr"]
+providers_only = true
+
+[providers.herdr-plugin]
+source = "KoalaVim/herdr-nvim-aware"

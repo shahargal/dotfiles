@@ -1,0 +1,11 @@
+schema = 1
+name = "herdr-last-tab"
+description = "Last-tab switcher for herdr, built from this folder"
+requires = ["rust"]
+providers_only = true
+
+[providers.script]
+check       = 'bash "$DOTS_ROOT/lib/build-local.sh" check herdr-last-tab'
+install     = 'bash "$DOTS_ROOT/lib/build-local.sh" install herdr-last-tab "cargo build --release --locked && install -m 755 target/release/herdr-last-tab ~/.local/bin/herdr-last-tab"'
+versionless = true
+timeout     = "20m"

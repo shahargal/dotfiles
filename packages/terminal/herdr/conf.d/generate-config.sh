@@ -3,9 +3,11 @@ set -e
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 PLATFORM_FILE="$DIR/${1:?Usage: generate-config.sh <platform> (e.g. windows, mac)}-config.toml"
-THEME_FILE="$DIR/theme-config.toml"
+# toggle-theme.sh keeps ~/.light_theme
+if [ -f "$HOME/.light_theme" ]; then THEME=light; else THEME=dark; fi
+THEME_FILE="$DIR/theme-$THEME-config.toml"
 COMMON_FILE="$DIR/common-config.toml"
-OUTPUT="$DIR/config.toml"
+OUTPUT="${HERDR_CONFIG_DIR:-$HOME/.config/herdr}/config.toml"
 
 TMPDIR="${TMPDIR:-${TEMP:-${TMP:-/tmp}}}"
 
@@ -24,6 +26,7 @@ else
 fi
 
 yq -o toml ". *+ load(\"$TMPDIR/herdr-platform.yaml\") *+ load(\"$TMPDIR/herdr-theme.yaml\")" \
-    "$TMPDIR/herdr-common.yaml" > "$OUTPUT"
+    "$TMPDIR/herdr-common.yaml" > "$OUTPUT.tmp"
+mv "$OUTPUT.tmp" "$OUTPUT"
 
 rm -f "$TMPDIR/herdr-common.yaml" "$TMPDIR/herdr-platform.yaml" "$TMPDIR/herdr-theme.yaml"

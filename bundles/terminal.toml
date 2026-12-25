@@ -2,4 +2,16 @@ schema = 1
 description = "Terminals, multiplexers and ez"
 
 packages = [
+  "ghostty",
+  "ghostty-shaders",
+  "rex",
+  "herdr",
+  "extrakto-herdr",
+  "herdr-automatic-rename",
+  "herdr-navigator",
+  "herdr-nvim-aware",
+  "herdr-local-plugins",
+  "herdr-last-tab",
+  "ez-workspaces",
+  "hop",
 ]

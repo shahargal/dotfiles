@@ -1,0 +1,12 @@
+schema = 1
+name = "herdr-local-plugins"
+description = "herdr plugins linked from this repo and from ~/workspace/personal"
+requires = ["herdr", "jq", "bun"]
+providers_only = true
+
+[providers.script]
+check       = "bash link.sh check"
+install     = "bash link.sh install"
+versionless = true
+lock        = "herdr-plugin"
+timeout     = "20m"

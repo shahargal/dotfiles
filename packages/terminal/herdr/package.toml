@@ -1,0 +1,29 @@
+schema = 1
+name = "herdr"
+description = "Terminal workspace manager (ofirgall's fork)"
+bin = "herdr"
+providers_only = true
+requires = ["rust", "yq"]
+
+# A script, not cargo: this Mac runs a build from ~/workspace/personal/herdr, which dots must not replace.
+[providers.script]
+check   = "command -v herdr"
+version = "herdr --version | awk '{print $NF}'"
+install = "cargo install --git https://github.com/ofirgall/herdr"
+timeout = "30m"
+
+# ~/.config/herdr is a real directory: herdr keeps its state there. config.toml is generated from conf.d/.
+[[files]]
+src = "conf.d"
+dst = "~/.config/herdr/conf.d"
+
+[[files]]
+src = "reviewr-config.toml"
+dst = "~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml"
+
+[[files]]
+mode = "terminfo"
+src  = "herdr-256color.terminfo"
+
+[hooks]
+post_files = 'bash "$HOME/.config/herdr/conf.d/generate-config.sh" mac'

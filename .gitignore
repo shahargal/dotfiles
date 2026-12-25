@@ -13,6 +13,4 @@ playgrounds/*
 !playgrounds/.templates*
 !playgrounds/generate.sh
 wip-submodules
-dotfiles/ghostty/shaders
-dotfiles/ghostty/config.platform
-aerospace-switcher/.build
+packages/desktop/aerospace-switcher/.build

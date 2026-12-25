@@ -1,0 +1,7 @@
+schema = 1
+name = "rex"
+description = "Rex config. The app is installed by hand and updates itself"
+
+[[files]]
+src = "init.lua"
+dst = "~/.config/rex/init.lua"

@@ -1,0 +1,32 @@
+schema = 1
+name = "ghostty"
+bin = "ghostty"
+providers_only = true
+
+[providers.brew]
+cask = true
+
+# ~/.config/ghostty is a real directory: shaders/ is a clone and config.wm-mode is a link that
+# toggle-wm.sh switches, so neither belongs in the repo.
+[[files]]
+src = "config"
+dst = "~/.config/ghostty/config"
+
+[[files]]
+src = "config.macos"
+dst = "~/.config/ghostty/config.platform"
+
+[[files]]
+src = "config.wm-tiling"
+dst = "~/.config/ghostty/config.wm-tiling"
+
+[[files]]
+src = "config.wm-vanilla"
+dst = "~/.config/ghostty/config.wm-vanilla"
+
+[[files]]
+src = "themes"
+dst = "~/.config/ghostty/themes"
+
+[hooks]
+post_files = "default-wm-mode.sh"
