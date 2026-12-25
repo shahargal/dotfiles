@@ -13,3 +13,8 @@ app_support = { macos = "~/Library/Application Support", linux = "~/.config" }
 # Definitions bundled in the dots binary.
 [providers]
 use = ["gh-ext", "herdr-plugin", "pi-package"]
+
+# Install plugins only in the config dir that CLAUDE_CONFIG_DIR points to, not in ~/.claude too.
+[provider.claude-plugin]
+discover    = false
+config_dirs = ["~/.local/share/claude-config"]

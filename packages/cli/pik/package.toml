@@ -1,0 +1,8 @@
+schema = 1
+name = "pik"
+description = "Interactive process killer"
+bin = "pik"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]

@@ -1,0 +1,9 @@
+schema = 1
+name = "markdown-preview"
+description = "Claude Code plugin: /mdp shows the conversation as a live Markdown page"
+requires = ["claude", "node"]
+
+[providers.claude-plugin]
+marketplace = "claude-markdown-viewer"
+source      = { github = "ofirgall/claude-markdown-viewer" }
+min_rev     = "c73c513"

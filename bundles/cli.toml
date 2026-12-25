@@ -38,4 +38,7 @@ packages = [
   "openjdk-17",
   "zig",
   "alerter",
+  "fast-resume",
+  "pik",
+  "mdp",
 ]

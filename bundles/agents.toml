@@ -3,6 +3,7 @@ description = "Coding agents"
 
 packages = [
   "claude",
+  "markdown-preview",
   "cursor",
   "codex",
   "grok",

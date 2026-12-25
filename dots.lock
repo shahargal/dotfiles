@@ -224,6 +224,14 @@ locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
 [[pkg]]
+name = "fast-resume"
+platform = "*"
+provider = "uv"
+version = "2.17.1"
+locked_at = "2026-12-25T19:45:13Z"
+by_rev = "2bdc9f2c"
+
+[[pkg]]
 name = "fd"
 platform = "macos-27.3/aarch64"
 provider = "brew"
@@ -466,6 +474,23 @@ locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
 [[pkg]]
+name = "markdown-preview"
+platform = "*"
+provider = "claude-plugin"
+version = "1.6.1"
+locked_at = "2026-12-25T19:45:13Z"
+by_rev = "2bdc9f2c"
+
+[[pkg]]
+name = "mdp"
+platform = "*"
+provider = "git"
+rev = "c73c513f3a4ecc5dcbf74f4e4707b975afae9632"
+source = "git+https://github.com/ofirgall/claude-markdown-viewer.git"
+locked_at = "2026-12-25T19:45:13Z"
+by_rev = "2bdc9f2c"
+
+[[pkg]]
 name = "neovim"
 platform = "macos-27.3/aarch64"
 provider = "brew"
@@ -520,6 +545,14 @@ provider = "script"
 rev = "90bb51c"
 locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
+
+[[pkg]]
+name = "pik"
+platform = "*"
+provider = "cargo"
+version = "1.0.1"
+locked_at = "2026-12-25T19:45:13Z"
+by_rev = "2bdc9f2c"
 
 [[pkg]]
 name = "recursive-mono-nerd-font"

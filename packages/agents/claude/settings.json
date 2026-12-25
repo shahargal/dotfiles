@@ -28,7 +28,8 @@
     "clangd-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": false
+    "superpowers@claude-plugins-official": false,
+    "markdown-preview@claude-markdown-viewer": true
   },
   "syntaxHighlightingDisabled": false,
   "alwaysThinkingEnabled": true,

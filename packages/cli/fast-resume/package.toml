@@ -1,0 +1,8 @@
+schema = 1
+name = "fast-resume"
+description = "fr: find and resume coding agent sessions"
+bin = "fr"
+providers_only = true
+requires = ["uv"]
+
+[providers.uv]

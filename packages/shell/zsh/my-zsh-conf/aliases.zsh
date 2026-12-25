@@ -8,7 +8,7 @@ alias lz='XDG_CONFIG_HOME=~/dotfiles_wip/editors/lazynvim/ XDG_DATA_HOME=~/.loca
 alias lzlog='XDG_CONFIG_HOME=~/dotfiles_wip/editors/lazynvim/ XDG_DATA_HOME=~/.local/share/wip_nvim XDG_STATE_HOME=~/.local/state/wip_nvim NVLOG=1 nvim'
 alias cat='bat'
 alias btmf='btm -C "${BTM_CONF_DIR:-$HOME/Library/Application Support/bottom}/bottom-full.toml"'
-alias open-codex-plan='codex-latest-plan.sh | mdp --full'
+alias open-codex-plan='codex-latest-plan.sh | mdp'
 alias del='ez session delete'
 alias new='ez session new'
 alias note='ez session note open'
@@ -123,7 +123,8 @@ alias gpv="gh pr view --web"
 alias gpvc="gh pr view | egrep \"url:\" | head -n 1 | sed \"s/url://g\" | xargs echo -n | toclip"
 alias gpar="gh pr edit --add-reviewer"
 alias ghd="gh dash"
-function mdp() {
+# GitHub-style preview. `mdp` is the live one (packages/cli/mdp); until it is installed it falls back to this
+function mdgh() {
 	# if [[ "$(uname)" == "Darwin" ]]; then
 	# 	local args=()
 	# 	local arg
@@ -139,6 +140,9 @@ function mdp() {
 	gh markdown-preview --full "$@"
 	# fi
 }
+[[ -x "$HOME/.local/bin/mdp" ]] || function mdp() { mdgh "$@"; }
+
+alias nohist='unset HISTFILE && echo "history disabled for this session"' # stop writing this shell's history to disk
 
 
 function gh_select_account() {
