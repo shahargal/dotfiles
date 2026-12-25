@@ -428,7 +428,10 @@ local function popup(name, title, size, command)
           block = {
             flavor = "com.superlogical.terminal.shell",
             label = title,
-            options = { command = command, interactive = true },
+            options = {
+              command = type(command) == "function" and command(ctx) or command,
+              interactive = true,
+            },
           },
         },
       })
@@ -439,8 +442,20 @@ end
 
 -- The ez "rex" plugin (../ez-workspaces-macos/plugins/rex) opens or focuses
 -- the picked session as a Rex session; the popup closes when ez exits.
-popup("ez_popup", "ez", 0.8, { "zsh", "-ic", "ez --on-enter rex --on-create rex" })
-popup("ez_all_popup", "ez -a", 0.8, { "zsh", "-ic", "ez -a --on-enter rex --on-create rex" })
+-- A layer's shell doesn't start in the focused pane's directory, and plain
+-- `ez` picks the repo from its cwd (else it shows the full -a browser), so
+-- cd into the cwd of whatever the focused pane is running first.
+local function ez_here(flags)
+  return function(ctx)
+    return { "zsh", "-ic",
+      'd=$("$1" block call -b "$2" process 2>/dev/null | jq -r ".foreground.cwd // .child.cwd // empty")\n'
+        .. '[ -n "$d" ] && cd -- "$d"\n'
+        .. "ez " .. flags .. "--on-enter rex --on-create rex",
+      "zsh", REX_BIN, ctx.block_id or "" }
+  end
+end
+popup("ez_popup", "ez", 0.8, ez_here(""))
+popup("ez_all_popup", "ez -a", 0.8, ez_here("-a "))
 popup("ez_note_popup", "Note", 0.65, { "zsh", "-ic", "ez session note open" })
 bind(P .. "e", "ez_popup")
 bind(P .. "shift+e", "ez_all_popup")
