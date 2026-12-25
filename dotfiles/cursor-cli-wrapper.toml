@@ -1,4 +1,5 @@
 [hooks]
-on-question = ". \"$HOME/agents-status/core/helpers.sh\"; send_event cursor WAITING \"Asking Question\""
-on-question-submit = ". \"$HOME/agents-status/core/helpers.sh\"; send_event cursor INPROGRESS"
+# agents-status is deprecated (Rex shows agent status); hooks disabled.
+# on-question = ". \"$HOME/agents-status/core/helpers.sh\"; send_event cursor WAITING \"Asking Question\""
+# on-question-submit = ". \"$HOME/agents-status/core/helpers.sh\"; send_event cursor INPROGRESS"
 on-question-cooldown-ms = 0

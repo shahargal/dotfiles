@@ -19,8 +19,11 @@ The window switcher (Ctrl+Tab) needs Accessibility access for keyboard monitorin
 `setup_once.sh` disables Cmd+Shift+3/4/5 via `defaults write`. If screenshots still fire (conflicting with AeroSpace workspace binds), disable manually:
 - System Settings > Keyboard > Keyboard Shortcuts > Screenshots > uncheck all Cmd+Shift entries
 
-## agents-status Notifications
-Grant notification permission to alerter (first run triggers macOS permission prompt):
+## Agent Notifications (Rex)
+Agent status notifications come from Rex (agents-status is deprecated). In the Rex app's settings, under program activity, turn on notifications (and optionally sounds) for **waiting for you** and **done**. Allow notifications for Rex Beta in System Settings > Notifications.
+
+## agents-status Notifications (deprecated)
+Only needed if you re-enable agents-status. Grant notification permission to alerter (first run triggers macOS permission prompt):
 ```bash
 alerter --title "Setup" --message "Click Allow" --sound default --timeout 10
 ```

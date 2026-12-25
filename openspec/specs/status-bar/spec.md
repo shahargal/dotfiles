@@ -22,6 +22,8 @@ SketchyBar SHALL include plugins for: battery, bluetooth, clock, CPU, keyboard l
 - **THEN** system stats (battery, CPU, RAM, clock, etc.) SHALL be visible in the bar
 
 ### Requirement: agents-status integration
+> **Deprecated:** agents-status no longer receives agent events on macOS (Rex shows agent status), so the bar's agent labels stay empty.
+
 SketchyBar SHALL integrate with agents-status to display AI agent session info. The statusbar config in `agents-status-config.toml` SHALL specify `workspaces_provider = "aerospace"` and `bar = "sketchybar"` with a label template showing app icons, agent icon, and tmux sessions.
 
 #### Scenario: Agent status in bar

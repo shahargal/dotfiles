@@ -6,7 +6,7 @@ Cross-platform dotfiles for a vim-centric, tiling WM, terminal-first workflow.
 
 - **One task = one workspace** — [ez-workspaces](https://github.com/KoalaVim/ez-workspaces) spins up a tmux session + git worktree per feature
 - **Browser + terminal per workspace** — each workspace holds a browser and a terminal attached to its tmux session
-- **Statusbar = full visibility** — [agents-status](https://github.com/KoalaVim/agents-status) shows every session's name and state (active, idle, waiting) at a glance
+- **Agent status at a glance** — Rex shows every agent pane's state (working, waiting, done) in its sidebar and sends notifications. ([agents-status](https://github.com/KoalaVim/agents-status) did this before and is now deprecated on macOS.)
 
 ## Platforms
 
@@ -23,7 +23,7 @@ Several tools from the [KoalaVim](https://github.com/KoalaVim) org are used acro
 - [KoalaVim](https://github.com/KoalaVim/KoalaVim) — Neovim distribution
 - [kv](https://github.com/KoalaVim/kv.git) — KoalaVim CLI launcher
 - [zsh-conf](https://github.com/ofirgall/zsh-conf) — Zsh configuration framework
-- [agents-status](https://github.com/KoalaVim/agents-status) — AI agent session status, notifications, and statusbar integration
+- [agents-status](https://github.com/KoalaVim/agents-status) — AI agent session status, notifications, and statusbar integration (**deprecated** on macOS, replaced by Rex)
 - [ez-workspaces](https://github.com/KoalaVim/ez-workspaces) — Session + worktree manager per task/feature
 
 ## Keybindings
@@ -36,7 +36,7 @@ All keybindings are Linux/Hyprland-native — macOS achieves parity via a Karabi
 dotfiles/           Config files (tmux, zsh, ghostty, mac/, windows/, ...)
 install_scripts/    Platform install scripts (common/, mac/, windows/)
 editors/            Editor configs (KoalaConfig for Neovim)
-agents-status/      AI agent status tool (submodule)
+agents-status/      AI agent status tool (submodule, deprecated)
 scripts/            Utility scripts (symlinked to ~/dotfiles_scripts)
 openspec/           Specs and change tracking
 macREADME/          macOS-specific docs and post-install manual steps

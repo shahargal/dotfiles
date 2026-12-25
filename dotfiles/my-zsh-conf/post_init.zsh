@@ -12,8 +12,8 @@ fi
 # ---------------------------
 # Homebrew
 [[ "$(uname)" == "Darwin" ]] && export PATH="/opt/homebrew/bin:$PATH"
-# Wrappers are last to priority
-export PATH="~/agents-status/simple-wrappers:$PATH"
+# agents-status wrappers: deprecated (Rex shows agent status), disabled.
+# export PATH="~/agents-status/simple-wrappers:$PATH"
 
 # ---------------------------
 #		  Daemons

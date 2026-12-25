@@ -15,7 +15,7 @@ install_scripts/       Platform install scripts (mac/, windows/)
 editors/               Neovim configs (KoalaConfig)
 aerospace-scripts/     Rust binary for AeroSpace IPC (has its own AGENTS.md)
 scripts/               Utility scripts (symlinked to ~/dotfiles_scripts)
-agents-status/         AI agent status tool (submodule, has its own AGENTS.md)
+agents-status/         DEPRECATED AI agent status tool (submodule; Rex replaced it, see below)
 hypr-dots/             Hyprland config (submodule)
 openspec/              Specs and change tracking
 ```
@@ -69,9 +69,9 @@ All keybindings are Linux/Hyprland-native. macOS achieves parity via Karabiner t
 - Config files are symlinked by dotbot (`install.conf.yaml`). Don't copy — symlink.
 - AeroSpace scripts invoked via `exec-and-forget` must never block. Keep them fast.
 - Performance-sensitive AeroSpace commands (focus, swap) use the Rust IPC binary. Add new commands there when multiple `aerospace` CLI calls are needed.
-- `agents-status/` is a submodule with its own conventions — read its `AGENTS.md` before editing.
+- `agents-status/` is **deprecated** on macOS: Rex replaced it (status, notifications). The code stays, but nothing should call it: no agents-status hooks in Claude (`dotfiles/claude/settings.json`), Cursor (`~/.cursor/hooks.json`) or Codex (`~/.codex/hooks.json`), its installer is commented out in `macos.conf.yaml`, and the wrappers/cursor-cli-wrapper hooks are disabled. herdr's agent-state hooks (`herdr-agent-state.sh`) were removed from the same three files too: they only report when the agent runs inside herdr. Agent hooks should only be Rex's (`rex __internal session-start` for Claude/Codex, `rex-status.sh` for Cursor, `rex-resume.sh` for Grok). Don't add new integrations with it; use Rex's program status instead. If you must edit it, read its `AGENTS.md` first.
 
 ## Submodule Docs
 
-- `agents-status/AGENTS.md` — agent status server, hooks, statusbar integrations
+- `agents-status/AGENTS.md` — agent status server, hooks, statusbar integrations (deprecated)
 - `aerospace-scripts/AGENTS.md` — Rust AeroSpace IPC tool

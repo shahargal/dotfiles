@@ -130,7 +130,9 @@
     - ~/workspace/work
 
 - shell:
-    - [install_scripts/mac/install_agents_status.sh, Installing agents-status]
+    # agents-status is deprecated (Rex shows agent status and notifications);
+    # its installer would re-add its hooks to Cursor/Codex.
+    # - [install_scripts/mac/install_agents_status.sh, Installing agents-status]
     - [install_scripts/mac/install_cursor_rex_hooks.sh, Registering Cursor hooks for Rex status]
     - [install_scripts/mac/install_grok_hooks.sh, Keeping Cursor hooks out of Grok]
     - [touch -h ~/.config/karabiner/karabiner.json, Triggering Karabiner reload]
