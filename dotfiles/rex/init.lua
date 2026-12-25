@@ -69,8 +69,12 @@ for _, d in ipairs(dirs) do
   -- focus: ctrl+hjkl and alt+arrows
   bind("ctrl+" .. d.key, "pane.focus", { direction = d.dir })
   bind("alt+" .. d.arrow, "pane.focus", { direction = d.dir })
-  -- swap: prefix+shift+hjkl (Rex moves the pane rather than swapping)
+  -- swap: prefix+shift+hjkl and prefix+shift+arrows (Rex moves the pane rather than swapping)
   bind(P .. "shift+" .. d.key, "pane.move." .. d.dir)
+  bind(P .. "shift+" .. d.arrow, "pane.move." .. d.dir)
+  -- tmux's move-pane: prefix+alt+shift+hjkl (and arrows); same Rex action
+  bind(P .. "alt+shift+" .. d.key, "pane.move." .. d.dir)
+  bind(P .. "alt+shift+" .. d.arrow, "pane.move." .. d.dir)
   -- resize: prefix+ctrl+hjkl and prefix+ctrl+arrows
   bind(P .. "ctrl+" .. d.key, "pane.resize", { direction = d.dir, amount = 1 })
   bind(P .. "ctrl+" .. d.arrow, "pane.resize", { direction = d.dir, amount = 1 })
@@ -352,6 +356,10 @@ for _, step in ipairs({ { name = "previous", d = -1 }, { name = "next", d = 1 } 
 end
 bind("ctrl+,", "session_previous_folded")
 bind("ctrl+.", "session_next_folded")
+-- Physical left Option (Karabiner swaps it to Cmd on the built-in keyboard)
+-- + ,/. (the </> keys) does the same.
+bind("cmd+,", "session_previous_folded")
+bind("cmd+.", "session_next_folded")
 
 -- ctrl+1..9: jump to the Nth session (server order = sidebar order)
 for i = 1, 9 do
@@ -596,14 +604,15 @@ send_seq("seq_ctrl_enter",     "ctrl+enter",      "\27[13;5u")
 send_seq("seq_ctrl_tab",       "ctrl+tab",        "\27[27;5;9~")
 send_seq("seq_ctrl_shift_tab", "ctrl+shift+tab",  "\27[27;6;9~")
 send_seq("seq_ctrl_semicolon", "ctrl+;",          "\27;")
-send_seq("seq_shift_space",    "shift+space",     "\27[27;2;32~")
 send_seq("seq_ctrl_0",         "ctrl+0",          "\27[48;5u")
 send_seq("seq_ctrl_left",      "ctrl+left",       "\27[1;5D")
 send_seq("seq_ctrl_right",     "ctrl+right",      "\27[1;5C")
--- Karabiner sends F18 for ctrl+space and F17 for ctrl+shift+space
-send_seq("seq_ctrl_space",       "f18",           "\27[32;5u")
+-- Karabiner sends F18 for ctrl+space (outside Rex) and F17 for ctrl+shift+space;
+-- in Rex, ctrl+space becomes cmd+shift+p (command palette, see karabiner.json)
 send_seq("seq_ctrl_shift_space", "f17",           "\27[27;6;32~")
 
 bind("ctrl+shift+enter", "client.window.fullscreen.toggle")
 bind("cmd+f5", "client.font.reset")
 bind("cmd+f6", "client.config.reload")
+bind("alt+shift+p", "client.palette.toggle") -- physical Cmd+Shift+P (Karabiner swaps Cmd/Option)
+bind("cmd+shift+p", "client.palette.toggle")

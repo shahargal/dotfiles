@@ -231,6 +231,17 @@
                         ]
                     },
                     {
+                        "description": "Ctrl+Space -> Cmd+Shift+P in Rex (command palette; F18 raises the volume)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": { "key_code": "spacebar", "modifiers": { "mandatory": ["left_control"] } },
+                                "to": [{ "key_code": "p", "modifiers": ["left_command", "left_shift"] }],
+                                "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^com\\.superlogical\\.rex$"] }]
+                            }
+                        ]
+                    },
+                    {
                         "description": "Ctrl+Space -> F18 (bypass macOS input source switcher)",
                         "manipulators": [
                             {
