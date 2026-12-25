@@ -3,7 +3,7 @@
 Branch `migrate-to-dots`, cut from `main@8e90e577` on 2026-12-25. The old setup is at the tag `before-dots`.
 dots 1.2.0 comes from `ofirgall/dotrobot`, pinned to commit `bd49e0d`.
 
-**State: converted and rehearsed. Not applied to the real home yet (section 7).**
+**State: applied to the Mac on 2026-12-25.**
 
 ## 1. Decisions
 
@@ -144,9 +144,10 @@ Private files, by name only, never read or committed: `~/secrets.zsh`, `~/.git_u
 | Build of `herdr-last-tab`, `aerospace-switcher`; `cargo check` of `aerospace-scripts` | ok |
 | `cutover.sh` and `rollback.sh` on a copy of the repo and a fake home (files only) | 66 of 66; rollback restored all 50 links |
 | `dots plan` on the real Mac | 6 installs, 61 file changes, 8 hooks, 48 files backed up. The 5 Ghostty failures come from the old folder link, which `cutover.sh` removes first |
-| `dots apply` on the real Mac | **not run** |
+| `dots apply` on the real Mac | 75 of 75 steps; `dots plan` afterwards: nothing to do. Vanilla mode kept, AeroSpace installed but not running |
+| zsh, Rex, nvim, herdr and the agents after the switch | start and load their configs. Theme toggle not tried |
 
-## 7. Switching
+## 7. Switching (done)
 
 1. `cargo install --locked --git https://github.com/ofirgall/dotrobot --rev bd49e0d dots-cli`
 2. `~/dotfiles-backup/cutover.sh`: removes the worktree, checks out `migrate-to-dots` in `~/dotfiles`, removes the old links, runs `dots apply`.
