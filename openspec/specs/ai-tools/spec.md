@@ -32,6 +32,13 @@ The agents-status config SHALL live at `dotfiles/agents-status-config.toml` (sym
 - **WHEN** an agent event fires on macOS
 - **THEN** agents-status SHALL notify via `notify-macos` and update the SketchyBar statusbar widget
 
+### Requirement: Agent status in Rex
+On macOS, agent status SHALL be reported to Rex with OSC 7501 escapes. Claude Code, Codex and Grok report it themselves. Cursor SHALL report it through `dotfiles/cursor/rex-status.sh` (symlinked to `~/.cursor/rex-status.sh`), registered in `~/.cursor/hooks.json` by `install_scripts/mac/install_cursor_rex_hooks.sh`, which also removes any agents-status hooks.
+
+#### Scenario: Cursor waits for shell approval
+- **WHEN** Cursor runs `beforeShellExecution` and `afterShellExecution` doesn't follow within 1.5s
+- **THEN** the Rex pane SHALL show the agent as blocked (permission) with the command as its message
+
 ### Requirement: Grok resume in Rex
 On macOS, Grok's resume command SHALL be reported to Rex with OSC 7577 by `dotfiles/grok/rex-resume.sh`, registered on SessionStart and UserPromptSubmit by `dotfiles/grok/hooks/rex.json` (symlinked to `~/.grok/hooks/rex.json`) and trusted by the `grok` rule in `dotfiles/rex/init.lua`. `install_scripts/mac/install_grok_hooks.sh` SHALL stop Grok from loading Cursor's hooks.
 

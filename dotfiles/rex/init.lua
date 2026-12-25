@@ -17,6 +17,29 @@ local REX_BIN = HOME .. "/.local/bin/rex" -- follows Rex updates
 -- Resume Claude Code (claude --resume <uuid>) when Rex restores a session
 rex.set("resume.trust.claude.dir", { "~/workspace", "~/dotfiles" })
 
+-- Codex's standalone install reports its resume command with the full binary
+-- path (~/.codex/packages/standalone/releases/<ver>/bin/codex resume <uuid>),
+-- which the built-in `codex` rule (bare "codex") doesn't match: no_rule.
+-- Rules need literal paths, so list the installed releases at load time
+-- (re-read on every boot / prefix+r; old releases stay on disk).
+do
+  local codex_bins = {}
+  local out = rex.exec{ "/bin/sh", "-c", 'ls -d "$HOME"/.codex/packages/standalone/releases/*/bin/codex 2>/dev/null' }
+  for path in string.gmatch(out.stdout or "", "[^\n]+") do codex_bins[#codex_bins + 1] = path end
+  if #codex_bins > 0 then
+    rex.set("resume.trust.codex-standalone", {
+      command = { codex_bins, "resume", rex.match.uuid },
+      env = { CODEX_HOME = "keep" },
+    })
+  end
+end
+
+-- Cursor's agent doesn't report itself; ~/.cursor/rex-status.sh reports
+-- `agent|cursor-agent --resume <chat id>` for it from Cursor's hooks.
+rex.set("resume.trust.cursor", {
+  command = { { "agent", "cursor-agent" }, "--resume", rex.match.uuid },
+})
+
 -- Grok reports its status itself but not its resume command;
 -- ~/.grok/rex-resume.sh reports `grok --resume <session id>` from Grok's hooks.
 rex.set("resume.trust.grok", {

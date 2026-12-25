@@ -66,6 +66,8 @@
         path: dotfiles/claude/statusline-command.sh
     ~/.cursor/statusline.sh:
         path: dotfiles/cursor/statusline.sh
+    ~/.cursor/rex-status.sh:
+        path: dotfiles/cursor/rex-status.sh
     ~/.grok/rex-resume.sh:
         path: dotfiles/grok/rex-resume.sh
     ~/.grok/hooks/rex.json:
@@ -129,6 +131,7 @@
 
 - shell:
     - [install_scripts/mac/install_agents_status.sh, Installing agents-status]
+    - [install_scripts/mac/install_cursor_rex_hooks.sh, Registering Cursor hooks for Rex status]
     - [install_scripts/mac/install_grok_hooks.sh, Keeping Cursor hooks out of Grok]
     - [touch -h ~/.config/karabiner/karabiner.json, Triggering Karabiner reload]
     - [ln -sf config.macos dotfiles/ghostty/config.platform, Setting Ghostty platform config]
