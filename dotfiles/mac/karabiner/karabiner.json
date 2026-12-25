@@ -172,6 +172,17 @@
                         ]
                     },
                     {
+                        "description": "Ctrl+Click -> Cmd+Click in Rex/Ghostty (open links, Linux parity)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": { "pointing_button": "button1", "modifiers": { "mandatory": ["control"], "optional": ["shift"] } },
+                                "to": [{ "pointing_button": "button1", "modifiers": ["left_command"] }],
+                                "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$", "^com\\.superlogical\\.rex$"] }]
+                            }
+                        ]
+                    },
+                    {
                         "description": "Alt+1-9 -> switch browser tabs via AppleScript (bypasses Aerospace)",
                         "manipulators": [
                             {
@@ -282,6 +293,15 @@
                 "keyboard_type_v2": "ansi"
             },
             "devices": [
+                {
+                    "identifiers": {
+                        "is_keyboard": false,
+                        "is_pointing_device": true,
+                        "product_id": 45077,
+                        "vendor_id": 1133
+                    },
+                    "ignore": false
+                },
                 {
                     "identifiers": {
                         "is_keyboard": true,
