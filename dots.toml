@@ -1,0 +1,15 @@
+schema = 1
+name = "shahargal/dotfiles"
+requires_dots = ">=1.2"
+
+# First provider that a package declares and that is available wins.
+[priority]
+any   = ["cargo", "uv", "npm", "script"]
+macos = ["brew", "cargo", "uv", "npm", "script"]
+
+[paths]
+app_support = { macos = "~/Library/Application Support", linux = "~/.config" }
+
+# Definitions bundled in the dots binary.
+[providers]
+use = ["gh-ext", "herdr-plugin", "pi-package"]
