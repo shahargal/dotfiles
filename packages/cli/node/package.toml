@@ -1,0 +1,7 @@
+schema = 1
+name = "node"
+description = "JavaScript runtime and npm"
+bin = "node"
+providers_only = true
+
+[providers.brew]

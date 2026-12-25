@@ -1,0 +1,7 @@
+schema = 1
+name = "nmap"
+description = "Network scanner"
+bin = "nmap"
+providers_only = true
+
+[providers.brew]

@@ -1,0 +1,8 @@
+schema = 1
+name = "igrep"
+description = "Interactive grep"
+bin = "ig"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]

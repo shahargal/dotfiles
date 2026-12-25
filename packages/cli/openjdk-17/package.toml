@@ -1,0 +1,7 @@
+schema = 1
+name = "openjdk-17"
+description = "Java 17 (keg-only)"
+providers_only = true
+
+[providers.brew]
+name = "openjdk@17"

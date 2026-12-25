@@ -1,0 +1,7 @@
+schema = 1
+name = "yq"
+description = "YAML, TOML and JSON processor"
+bin = "yq"
+providers_only = true
+
+[providers.brew]

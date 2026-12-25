@@ -1,0 +1,8 @@
+schema = 1
+name = "jless"
+description = "JSON pager"
+bin = "jless"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]

@@ -1,0 +1,9 @@
+schema = 1
+name = "dust"
+description = "Disk usage"
+bin = "dust"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+name = "du-dust"

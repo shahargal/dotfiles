@@ -1,0 +1,8 @@
+schema = 1
+name = "tuitab"
+description = "Table viewer"
+bin = "tuitab"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]

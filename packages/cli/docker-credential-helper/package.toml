@@ -1,0 +1,7 @@
+schema = 1
+name = "docker-credential-helper"
+description = "Docker credentials in the macOS keychain"
+providers_only = true
+requires = ["docker"]
+[providers.brew]
+name = "docker-credential-helper"

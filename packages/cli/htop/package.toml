@@ -1,0 +1,7 @@
+schema = 1
+name = "htop"
+description = "Process viewer"
+bin = "htop"
+providers_only = true
+
+[providers.brew]

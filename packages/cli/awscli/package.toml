@@ -1,0 +1,7 @@
+schema = 1
+name = "awscli"
+description = "AWS CLI"
+bin = "aws"
+providers_only = true
+
+[providers.brew]

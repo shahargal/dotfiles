@@ -1,0 +1,7 @@
+schema = 1
+name = "openjdk-11"
+description = "Java 11, the JAVA_HOME in my-zsh-conf (keg-only)"
+providers_only = true
+
+[providers.brew]
+name = "openjdk@11"

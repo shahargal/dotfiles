@@ -1,0 +1,7 @@
+schema = 1
+name = "zig"
+description = "Zig 0.15 (keg-only)"
+providers_only = true
+
+[providers.brew]
+name = "zig@0.15"

@@ -1,0 +1,16 @@
+schema = 1
+name = "bottom"
+description = "System monitor (btm)"
+bin = "btm"
+providers_only = true
+requires = ["rust"]
+
+[providers.cargo]
+
+[[files]]
+src = "bottom.toml"
+dst = "{app_support}/bottom/bottom.toml"
+
+[[files]]
+src = "bottom-full.toml"
+dst = "{app_support}/bottom/bottom-full.toml"

@@ -1,0 +1,7 @@
+schema = 1
+name = "bat"
+description = "cat with syntax highlighting"
+bin = "bat"
+providers_only = true
+
+[providers.brew]

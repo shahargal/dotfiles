@@ -1,0 +1,7 @@
+schema = 1
+name = "uv"
+description = "Python package manager"
+bin = "uv"
+providers_only = true
+
+[providers.brew]

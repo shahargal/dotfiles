@@ -1,0 +1,7 @@
+schema = 1
+name = "jq"
+description = "JSON processor"
+bin = "jq"
+providers_only = true
+
+[providers.brew]

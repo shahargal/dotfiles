@@ -1,0 +1,7 @@
+schema = 1
+name = "fd"
+description = "Fast find"
+bin = "fd"
+providers_only = true
+
+[providers.brew]

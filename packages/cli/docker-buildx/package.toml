@@ -1,0 +1,7 @@
+schema = 1
+name = "docker-buildx"
+description = "Docker build plugin"
+providers_only = true
+requires = ["docker"]
+[providers.brew]
+name = "docker-buildx"

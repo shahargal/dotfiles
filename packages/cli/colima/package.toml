@@ -1,0 +1,7 @@
+schema = 1
+name = "colima"
+description = "Container runtime for docker"
+bin = "colima"
+providers_only = true
+
+[providers.brew]

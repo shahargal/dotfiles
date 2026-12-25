@@ -1,0 +1,7 @@
+schema = 1
+name = "glow"
+description = "Markdown viewer"
+bin = "glow"
+providers_only = true
+
+[providers.brew]

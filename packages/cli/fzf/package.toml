@@ -1,0 +1,7 @@
+schema = 1
+name = "fzf"
+description = "Fuzzy finder"
+bin = "fzf"
+providers_only = true
+
+[providers.brew]

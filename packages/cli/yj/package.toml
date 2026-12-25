@@ -1,0 +1,7 @@
+schema = 1
+name = "yj"
+description = "Convert between YAML, TOML and JSON"
+bin = "yj"
+providers_only = true
+
+[providers.brew]

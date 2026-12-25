@@ -1,0 +1,7 @@
+schema = 1
+name = "fx"
+description = "JSON viewer"
+bin = "fx"
+providers_only = true
+
+[providers.brew]

@@ -1,0 +1,7 @@
+schema = 1
+name = "ansible"
+description = "Automation"
+bin = "ansible"
+providers_only = true
+
+[providers.brew]

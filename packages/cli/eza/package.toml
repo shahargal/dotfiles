@@ -1,0 +1,7 @@
+schema = 1
+name = "eza"
+description = "ls replacement"
+bin = "eza"
+providers_only = true
+
+[providers.brew]

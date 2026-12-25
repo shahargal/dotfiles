@@ -1,0 +1,7 @@
+schema = 1
+name = "gstreamer"
+description = "Media framework"
+providers_only = true
+
+[providers.brew]
+name = "gstreamer"

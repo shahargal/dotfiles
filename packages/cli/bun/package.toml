@@ -1,0 +1,7 @@
+schema = 1
+name = "bun"
+description = "JavaScript runtime; runs the herdr PR tracker"
+bin = "bun"
+providers_only = true
+
+[providers.brew]

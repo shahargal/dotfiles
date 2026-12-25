@@ -1,0 +1,7 @@
+schema = 1
+name = "docker"
+description = "Docker CLI"
+bin = "docker"
+providers_only = true
+
+[providers.brew]

@@ -1,0 +1,7 @@
+schema = 1
+name = "btop"
+description = "System monitor"
+bin = "btop"
+providers_only = true
+
+[providers.brew]

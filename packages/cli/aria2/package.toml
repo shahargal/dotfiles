@@ -1,0 +1,7 @@
+schema = 1
+name = "aria2"
+description = "Download tool"
+bin = "aria2c"
+providers_only = true
+
+[providers.brew]

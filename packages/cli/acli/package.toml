@@ -1,0 +1,9 @@
+schema = 1
+name = "acli"
+description = "Atlassian CLI"
+bin = "acli"
+providers_only = true
+
+[providers.brew]
+name = "acli"
+tap  = "atlassian/acli"

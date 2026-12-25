@@ -1,0 +1,9 @@
+schema = 1
+name = "alerter"
+description = "macOS notifications, used by the notify scripts"
+bin = "alerter"
+providers_only = true
+
+[providers.brew]
+name = "alerter"
+tap  = "vjeantet/tap"
