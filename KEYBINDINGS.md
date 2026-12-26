@@ -123,7 +123,7 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Alt+Shift+z | Zoom the pane's group |
 | Alt+1-9, Alt+, / Alt+. | Go to tab, previous / next tab |
 | Ctrl+hjkl | Focus pane |
-| Ctrl+, / Ctrl+. | Previous / next space |
+| Ctrl+, / Ctrl+. (or Super+, / Super+.) | Previous / next space; with Shift: agent. Super works through Karabiner, so in Herdr use Super+- / Super+= for the previous / next workspace |
 | Alt+c | Copy mode |
 | Ctrl+Space | Command palette (Karabiner sends Cmd+Shift+P, as in Rex) |
 | Ctrl+Shift+Space | Extrakto |

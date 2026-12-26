@@ -155,6 +155,23 @@
                         ]
                     },
                     {
+                        "description": "Cmd+,/. -> Ctrl+,/. in Herdr (previous/next space, with Shift: agent; before AeroSpace takes it)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": { "key_code": "comma", "modifiers": { "mandatory": ["left_command"], "optional": ["shift"] } },
+                                "to": [{ "key_code": "comma", "modifiers": ["left_control"] }],
+                                "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^dev\\.herdr\\.app$"] }]
+                            },
+                            {
+                                "type": "basic",
+                                "from": { "key_code": "period", "modifiers": { "mandatory": ["left_command"], "optional": ["shift"] } },
+                                "to": [{ "key_code": "period", "modifiers": ["left_control"] }],
+                                "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^dev\\.herdr\\.app$"] }]
+                            }
+                        ]
+                    },
+                    {
                         "description": "Ctrl+Shift+C/V -> Cmd+C/V in terminals (copy/paste)",
                         "manipulators": [
                             {
