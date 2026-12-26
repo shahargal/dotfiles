@@ -1,0 +1,9 @@
+schema = 1
+name = "herdr-zig"
+description = "Zig 0.16.0, only for building Ofir's forks of herdr-app and herdr-core. Not on PATH; the zig package stays at 0.15"
+version = "0.16.0"
+providers_only = true
+
+[providers.archive]
+url     = "https://ziglang.org/download/{version}/zig-{arch}-{os|raw}-{version}.tar.xz"
+extract = { strip = 1, to = "{data}/herdr-zig" }

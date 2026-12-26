@@ -120,6 +120,7 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 |---|---|
 | Alt+e / Alt+o | Split right / down |
 | Alt+w / Alt+z / Alt+t | Close pane / zoom / new tab |
+| Alt+Shift+z | Zoom the pane's group |
 | Alt+1-9, Alt+, / Alt+. | Go to tab, previous / next tab |
 | Ctrl+hjkl | Focus pane |
 | Ctrl+, / Ctrl+. | Previous / next space |
@@ -129,6 +130,11 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Prefix + e / Shift+e | ez popup: repos / all sessions |
 | Prefix + p / Shift+p | PR panel / refresh |
 | Prefix + g | Reviewr |
+| Prefix + f / Shift+f | Fork the Claude chat into a tab / split |
+| Prefix + ; | Easymotion: jump to a labelled space, tab or pane |
+| Cmd+= / Cmd+- | Terminal text bigger / smaller |
+| Cmd+Shift+= / Cmd+Shift+- | App bigger / smaller |
+| Cmd+0 / Cmd+Shift+0 | Reset sizes / save them as default |
 | Prefix + n | Note popup |
 | Prefix + r / Shift+r | Reload / resume an agent chat |
 | Prefix + u | Open a URL from the screen |

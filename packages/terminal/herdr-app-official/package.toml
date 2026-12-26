@@ -1,0 +1,8 @@
+schema = 1
+name = "herdr-app-official"
+description = "The official Herdr 2 app in /Applications, kept as the way back from Ofir's fork (herdr-app). Run only one of them at a time"
+providers_only = true
+
+[providers.brew]
+name = "herdr-app"
+cask = true

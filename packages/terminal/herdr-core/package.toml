@@ -1,12 +1,20 @@
 schema = 1
 name = "herdr-core"
-description = "hc: runs the terminals of the Herdr 2 app (herdr-app), which does not bundle it"
+description = "hc: runs the terminals of the Herdr 2 app (herdr-app), which does not bundle it. Ofir's fork: the official core plus `hc resume`"
 bin = "herdr-core"
 providers_only = true
+requires = ["rust", "herdr-zig"]
 
-# The official release. `hc update` updates it and keeps running terminals alive.
-[providers.script]
-check   = 'test -x "$HOME/.local/bin/herdr-core"'
-version = "\"$HOME/.local/bin/herdr-core\" --version | awk '{print $NF}'"
-install = "sh {fetched}"
-fetch   = { url = "https://releases.herdr.dev/core/install.sh" }
+# A fixed commit: nothing moves until `rev` changes here. The script installs ~/.local/bin/herdr-core
+# and restarts the core the planned way, which keeps running terminals alive.
+# Don't accept a core update inside the app, or run `hc update`: both put the official core back.
+[providers.git]
+url   = "https://github.com/ofirgall/herdr-core.git"
+dst   = "~/workspace/personal/herdr-core"
+rev   = "0659e83"
+build = '''
+export ZIG="$HOME/.local/share/dots/herdr-zig/zig"
+git submodule update --init --depth 1
+sh scripts/install-local.sh
+'''
+check = 'test -x "$HOME/.local/bin/herdr-core" && "$HOME/.local/bin/herdr-core" resume --help >/dev/null 2>&1'

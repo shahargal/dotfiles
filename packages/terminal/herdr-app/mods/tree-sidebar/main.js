@@ -7,7 +7,7 @@ import { View, div, svg } from "gpui-kit";
 import * as herdr from "herdr";
 import { Flip } from "./flip.js";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, agents, terminals, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, props, settings, checking, nextCommand, setAgentOrder, focused, notify, home, readTextFile, appHome } from "herdr";
+import { spaces, machines, panes, agents, terminals, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, props, settings, checking, nextCommand, setAgentOrder, focused, notify, home, tabLayout, readTextFile, appHome } from "herdr";
 import { readFile, readdir } from "fs/promises";
 import { platform } from "os";
 import { resolveProps } from "./props.js";
@@ -490,7 +490,7 @@ export default class TreeSidebar extends View {
   focusAgent(address) {
     const a = agents().find((x) => x.address === address);
     const shown = spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id ?? null;
-    const [name, args] = a ? agentClick(a, shown, a.tab ? (herdr.tabLayout?.(a.tab) ?? null) : null) : ["agent.focus", { terminal: address }];
+    const [name, args] = a ? agentClick(a, shown, a.tab ? tabLayout(a.tab) : null) : ["agent.focus", { terminal: address }];
     run(name, args);
   }
 

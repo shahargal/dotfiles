@@ -336,11 +336,20 @@ by_rev = "7128134f"
 
 [[pkg]]
 name = "herdr-app"
+platform = "*"
+provider = "git"
+rev = "a49a902fce16785ba06fd336f466dff6aea89933"
+source = "git+https://github.com/ofirgall/herdr-app.git"
+locked_at = "2026-12-26T09:33:17Z"
+by_rev = "81b73b8f"
+
+[[pkg]]
+name = "herdr-app-official"
 platform = "macos-27.3/aarch64"
 provider = "brew"
 version = "0.1.21"
-locked_at = "2026-12-25T21:14:32Z"
-by_rev = "316cd895"
+locked_at = "2026-12-26T09:33:17Z"
+by_rev = "81b73b8f"
 
 [[pkg]]
 name = "herdr-automatic-rename"
@@ -352,11 +361,12 @@ by_rev = "7128134f"
 
 [[pkg]]
 name = "herdr-core"
-platform = "macos-27.3/aarch64"
-provider = "script"
-version = "0.1.23"
-locked_at = "2026-12-25T21:14:32Z"
-by_rev = "316cd895"
+platform = "*"
+provider = "git"
+rev = "0659e83dba5c7a7288ed37292dd374694a19090f"
+source = "git+https://github.com/ofirgall/herdr-core.git"
+locked_at = "2026-12-26T09:33:17Z"
+by_rev = "81b73b8f"
 
 [[pkg]]
 name = "herdr-navigator"
@@ -373,6 +383,14 @@ provider = "herdr-plugin"
 rev = "df90ca8dfe4b82e842f200b3b485d1396d7a659f"
 locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
+
+[[pkg]]
+name = "herdr-zig"
+platform = "*"
+provider = "archive"
+version = "0.16.0"
+locked_at = "2026-12-26T09:33:17Z"
+by_rev = "81b73b8f"
 
 [[pkg]]
 name = "homebrew"
@@ -683,6 +701,12 @@ locked_at = "2026-12-25T21:14:32Z"
 by_rev = "316cd895"
 
 [[content]]
+item = "archive:herdr-zig"
+rev = "v0.16.0"
+url = "https://ziglang.org/download/0.16.0/zig-aarch64-macos-0.16.0.tar.xz"
+sha256 = "b23d70deaa879b5c2d486ed3316f7eaa53e84acf6fc9cc747de152450d401489"
+
+[[content]]
 item = "fetch:herdr-core"
 url = "https://releases.herdr.dev/core/install.sh"
 sha256 = "9d29a920d796d11b00fde9ab0958b616179d88acc25edf0fde8b574bde0227d2"
@@ -794,8 +818,8 @@ tree = "sha256:31ab8b73f0eed49aae531b05a46cb84069bd3c0e57ebae10da46a50ad7be7c7a"
 
 [[content]]
 item = "pkg:cursor"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:15242e8530bc54d043562de6ffb1bf89b33f58f77273f77d3a3c13af3440e47d"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:a27137d80da814bc0dbb77d3e8e18b1b1d818b18888adbaf6fb9f31d271f2529"
 
 [[content]]
 item = "pkg:delta"
@@ -839,8 +863,8 @@ tree = "sha256:01438b9209aafeacd4e63532e88c3602dd322d3b1c5534556ac215328a1e338b"
 
 [[content]]
 item = "pkg:ez-workspaces"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:21709105caf376976df02a6e9f965eb76a0bb6fa119649797330a7cf22689221"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:6c6c0f3e779e2f976421d0b132da78f4be6362e3b513f1d7425b2fba76c7132d"
 
 [[content]]
 item = "pkg:eza"
@@ -914,8 +938,8 @@ tree = "sha256:d8a8f2d1b6af6234cc5299afa0e9fd746de6bf678f9eef6a5485030b9fa3c265"
 
 [[content]]
 item = "pkg:grok"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:79f456ecf6138feaa5645296526d36a21f713af8f9498e8413933a348ca4ff13"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:43901ed4240be10cad57208565df37d3183af75edd3896dc728bdc7706b01ba6"
 
 [[content]]
 item = "pkg:gstreamer"
@@ -928,9 +952,19 @@ rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:156978687fc49b2e6f13783b34b051309f5fc92a2a18d5fe25c8fa19e6a13363"
 
 [[content]]
+item = "pkg:herdr-app"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:5e35a2d5a6bf668011ed175badb2ffb6fb7a48018213fcce5062c530b13f7878"
+
+[[content]]
 item = "pkg:herdr-automatic-rename"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:b3e3cad1d79e2e1f7d109a45f3cfff0393545d1cccba668d524a90cc25ab914d"
+
+[[content]]
+item = "pkg:herdr-core"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:a0598420f3f8eed52b64a4da84bf6f86f76d1f2871df010cb155c16f06ce2787"
 
 [[content]]
 item = "pkg:herdr-last-tab"
@@ -994,8 +1028,8 @@ tree = "sha256:51572dbaad367a9f477eddbd26488ddc2475d5b784708a2b4c41f2629cd9de23"
 
 [[content]]
 item = "pkg:karabiner"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:24f56aaa1e1d8b78a6526b137273652844c9e7e9dab94a9e251b15d41a9a1c94"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:8b1dcc7ed98e01d1be046563f77e528fb170c3cd6d490b8770b43102e55ca949"
 
 [[content]]
 item = "pkg:koala-config"
@@ -1181,6 +1215,11 @@ tree = "sha256:f9d9a7a2800a80d781170016d713c3fbcbe7544609684889e308fa2e416845c4"
 item = "pkg:zig"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:8433c76bd7e85d2a31389cda73fa2d49851368b29559c8e1e26f9e54f065f6db"
+
+[[content]]
+item = "pkg:zoxide"
+rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
+tree = "sha256:af35ef7a9fdd5059c75942db302ec68c8fb26f6ad4ee73ed22aa46267b2c428b"
 
 [[content]]
 item = "pkg:zsh"

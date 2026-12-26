@@ -16,6 +16,54 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/share/claude-config/hooks/herdr-transcript.sh\"'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c '[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/share/claude-config/hooks/herdr-resume.sh\"'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/share/claude-config/hooks/herdr-transcript.sh\"'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/share/claude-config/hooks/herdr-transcript.sh\"'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(EnterWorktree|ExitWorktree)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/share/claude-config/hooks/herdr-transcript.sh\"'",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },

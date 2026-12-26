@@ -1,12 +1,23 @@
 schema = 1
 name = "herdr-app"
-description = "Herdr 2 desktop app (official build), on trial beside Rex"
+description = "Herdr 2 desktop app, built from Ofir's fork, on trial beside Rex"
 bin = "herdr-app"
 providers_only = true
-requires = ["herdr-core"]
+requires = ["rust", "herdr-zig", "herdr-core"]
 
-[providers.brew]
-cask = true
+# A fixed commit: nothing moves until `rev` changes here. Installs ~/Applications/Herdr.app and links
+# ~/.local/bin/herdr-app. Only the desktop app: his phone app (mobile-web/) and its login service are left out.
+[providers.git]
+url     = "https://github.com/ofirgall/herdr-app.git"
+dst     = "~/workspace/personal/herdr-app"
+rev     = "a49a902"
+timeout = "40m"
+build   = '''
+export ZIG="$HOME/.local/share/dots/herdr-zig/zig"
+git submodule update --init --depth 1
+make install
+'''
+check   = 'test -x "$HOME/Applications/Herdr.app/Contents/MacOS/Herdr"'
 
 # ~/.config/herdr-app is a real directory: the app keeps its state there. It writes
 # settings.json and keys.json through the links.
@@ -18,11 +29,10 @@ dst = "~/.config/herdr-app/settings.json"
 src = "keys.json"
 dst = "~/.config/herdr-app/keys.json"
 
-# Look and mods from Ofir's dotfiles (ofirgall/dotfiles, packages/herdr/herdr-app), without the ones
-# that need his fork of the app (easymotion, fork, sizes) and with our font for the icons. Edits:
-# tree-sidebar calls tabLayout (fork only) only if it exists; popup's reload never runs dots apply and
-# its ez always targets the app; pull-requests has a refresh command; copy-mode also takes the keys of
-# Rex's copy mode. mods/reviewr is ours.
+# Look and mods from Ofir's dotfiles (ofirgall/dotfiles, packages/herdr/herdr-app), with our font for
+# the icons. Edits: popup's reload never runs dots apply and its ez always targets the app; pull-requests
+# has a refresh command; copy-mode also takes the keys of Rex's copy mode. mods/reviewr is ours.
+# easymotion, fork, sizes, tree-sidebar and reviewr need the fork of the app.
 # A changed mod loads after an app restart.
 [[files]]
 src = "themes/ofirkai.json"
@@ -119,6 +129,28 @@ dst = "~/.config/herdr-app/mods/keybinds"
 [[files]]
 src = "mods/resume"
 dst = "~/.config/herdr-app/mods/resume"
+
+[[files]]
+src = "mods/easymotion"
+dst = "~/.config/herdr-app/mods/easymotion"
+
+[[files]]
+src = "mods/fork"
+dst = "~/.config/herdr-app/mods/fork"
+
+[[files]]
+src = "mods/sizes"
+dst = "~/.config/herdr-app/mods/sizes"
+
+# Claude hooks, registered in packages/agents/claude/settings.json, silent outside Herdr. herdr-transcript.sh
+# tells the mods which chat runs where (fork, subagents); herdr-resume.sh tells the core how to resume it.
+[[files]]
+src = "hooks/herdr-transcript.sh"
+dst = "~/.local/share/claude-config/hooks/herdr-transcript.sh"
+
+[[files]]
+src = "hooks/herdr-resume.sh"
+dst = "~/.local/share/claude-config/hooks/herdr-resume.sh"
 
 # shared.json is the app's own state: start on the ofir layout, never touch an existing one.
 [hooks]

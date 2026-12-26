@@ -437,6 +437,36 @@
           }
         },
         {
+          "id": "easymotion",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "easymotion"
+          }
+        },
+        {
+          "id": "fork",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "fork"
+          }
+        },
+        {
+          "id": "sizes",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "sizes"
+          }
+        },
+        {
           "id": "extrakto",
           "type": "block",
           "size": {

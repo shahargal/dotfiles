@@ -4,12 +4,18 @@ Paths are relative to the repo root.
 
 ## Herdr app (on trial beside Rex)
 
-The official Herdr 2 app (`herdr-app`, brew cask) and its core (`hc`), in `packages/terminal/herdr-app` and `herdr-core`. The old herdr TUI (`packages/terminal/herdr`) stays.
+Ofir's forks of the Herdr 2 app (`ofirgall/herdr-app`) and its core (`ofirgall/herdr-core`, `hc`), built from source at a fixed commit, in `packages/terminal/herdr-app` and `herdr-core`. `herdr-zig` is Zig 0.16 for those builds only. The old herdr TUI (`packages/terminal/herdr`) stays.
 
-- Look and mods come from Ofir's dotfiles, without the ones that need his fork of the app. `mods/reviewr` is ours. `package.toml` lists our edits to the others; keep that list current when updating a mod.
+- The fork is `~/Applications/Herdr.app`. The official app (`/Applications/Herdr.app`, package `herdr-app-official`) is the way back. They share the bundle id, `~/.config/herdr-app` and the core, so run only one at a time.
+- `herdr-app` must be `~/.local/bin/herdr-app`. Homebrew's link `/opt/homebrew/bin/herdr-app` was deleted because it comes first on PATH; a reinstall of the cask puts it back.
+- Update: change `rev` in both `package.toml`s, then `dots apply`. The app never updates itself. Don't accept a core update in the app or run `hc update`: both put the official core back.
+- `~/workspace/personal/herdr-app` and `herdr-core` are dots' clones, with `rev` checked out. For our own fork, change `url` (and `rev`).
+
+- Look and mods come from Ofir's dotfiles, with our keys and font. `mods/reviewr` is ours. `package.toml` lists our edits to the others; keep that list current when updating a mod.
 - `keys.json` holds the keys, matching herdr and Rex. The app writes `keys.json` and `settings.json` through their links, so check `git diff` after changing settings in the app.
 - Check with `herdr-app check <mod>` and `herdr-app status` (`errors`). `herdr-app shot FILE` takes a screenshot. A changed mod loads after an app restart.
 - Agents: Herdr reads the same OSC 7501 / 7577 reports as Rex. `rex-status.sh` (Cursor) and `rex-resume.sh` (Grok) run when `REX_BLOCK` or `HC_TERMINAL_ID` is set.
+- Claude: `hooks/herdr-transcript.sh` and `hooks/herdr-resume.sh` are registered in `packages/agents/claude/settings.json` behind a `HC_TERMINAL_ID` check, so they do nothing in Rex. The fork mod needs the first, resuming a lost Claude pane the second.
 - `post_init.zsh` doesn't auto-start `ez` when `HC_TERMINAL_ID` is set, else each new space opens a picker.
 - Known limit (ez / Herdr): renaming an ez session while its space is open leaves the old space behind.
 - The PR panel uses the active `gh` account only.

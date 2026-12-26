@@ -19,7 +19,7 @@ async function toggle(cx) {
   const top = await exec("git", ["-C", cwd, "rev-parse", "--show-toplevel"]).catch(() => null);
   const dir = top?.code === 0 ? top.stdout.trim() : cwd;
   const before = new Set(inTab().map((p) => p.pane));
-  run("pane.split", { pane: f.pane, direction: "right", argv: ["/bin/sh", "-c", START, "sh", dir] });
+  run("pane.split", { pane: f.pane, direction: "right", size: 0.3, argv: ["/bin/sh", "-c", START, "sh", dir] });
   // The command returns no id: the new pane is the one that wasn't there. Its name is how the next
   // press finds it.
   for (let i = 0; i < 40; i++) {
