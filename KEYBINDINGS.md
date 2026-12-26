@@ -132,13 +132,14 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Prefix + g | Reviewr |
 | Prefix + f / Shift+f | Fork the Claude chat into a tab / split |
 | Prefix + ; | Easymotion: jump to a labelled space, tab or pane |
-| Cmd+= / Cmd+- | Terminal text bigger / smaller |
-| Cmd+Shift+= / Cmd+Shift+- | App bigger / smaller |
-| Cmd+0 / Cmd+Shift+0 | Reset sizes / save them as default |
+| Cmd+Shift+= / Cmd+Shift+- | Terminal text bigger / smaller (AeroSpace has Cmd+= / Cmd+- / Cmd+0) |
+| Prefix + Shift+= / Shift+- | App bigger / smaller |
+| Cmd+F5 / Cmd+Shift+F5 | Reset sizes / save them as default |
+| Cmd+F6 | Reload config |
 | Prefix + n | Note popup |
 | Prefix + r / Shift+r | Reload / resume an agent chat |
 | Prefix + u | Open a URL from the screen |
-| Prefix + Shift+hjkl / Ctrl+hjkl | Swap / resize pane |
+| Prefix + Shift+hjkl (or Alt+Shift+hjkl) / Ctrl+hjkl | Swap / resize pane |
 
 ## Ghostty
 

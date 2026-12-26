@@ -1,6 +1,7 @@
-// cmd-= / cmd-- (keys.json): terminal text bigger or smaller. cmd-shift-= / cmd-shift--: the app
-// (panels, sidebar, tabs) bigger or smaller with the terminal text kept as it is. cmd-0: both back
-// to the defaults (settings.json's). cmd-shift-0: make what shows now the default.
+// cmd-shift-= / cmd-shift-- (keys.json): terminal text bigger or smaller. ctrl-b shift-= / shift--:
+// the app (panels, sidebar, tabs) bigger or smaller with the terminal text kept as it is. cmd-f5:
+// both back to the defaults (settings.json's). cmd-shift-f5: make what shows now the default.
+// AeroSpace takes cmd-=, cmd--, cmd-0 and cmd-shift-0 before Herdr sees them.
 // The steps last until Herdr quits (app.size): only the save writes settings.json.
 import { View, div } from "gpui-kit";
 import { nextCommand, notify, run, settings } from "herdr";
