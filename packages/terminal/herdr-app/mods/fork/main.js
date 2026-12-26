@@ -11,7 +11,7 @@ import { nextCommand, notify, run, focused, terminals, agents, panes, spaces, ho
 import { randomUUID } from "crypto";
 import { isSidekick, sessionFolder, parseProcEnv, inheritedEnv, forkArgv, resumeArgv, runningTerminal, sessionId, forkName, parseRequest, parseCommand, parseModes } from "./agent-model/fork.js";
 import { spaceFor } from "./space-for.js";
-import { runningAgent, resumeLine, grokChat, grokForkArgv, HOME_VAR } from "./restart.js";
+import { runningAgent, resumeLine, grokChat, grokForkArgv, grokResumeArgv, grokLink, grokPeekPath, HOME_VAR } from "./restart.js";
 
 const state = () => `${home()}/.local/state/herdr-app`;
 // Every step logs to herdr-app.log as "fork: …" (grep fork: ~/.config/herdr-app/herdr-app.log).
@@ -88,10 +88,15 @@ async function agentHomeOf(agent, fg) {
   return (await procEnv(fg)).find(([k]) => k === HOME_VAR[agent])?.[1] ?? null;
 }
 
+// What Grok's hook keeps of chat `id` ({ mode, cwd, … }), or {}.
+async function grokKept(id) {
+  try { return JSON.parse(await readTextFile(grokPeekPath(id, home()))) ?? {}; } catch { return {}; }
+}
+
 async function forkGrok(verb, address, term, id) {
   const r = await hc(["get", address, "--json"]);
   const fg = r.code === 0 ? JSON.parse(r.stdout)?.foreground : null;
-  const argv = grokForkArgv(id, { agentHome: await agentHomeOf("grok", fg), home: home() });
+  const argv = grokForkArgv(id, { launch: randomUUID(), mode: (await grokKept(id)).mode, agentHome: await agentHomeOf("grok", fg), home: home() });
   place(verb, address, argv, fg?.cwd ?? term.foreground?.cwd ?? term.cwd ?? undefined);
 }
 
@@ -142,6 +147,11 @@ async function lastFolder(transcript) {
   const all = [...String(r?.stdout ?? "").matchAll(/"cwd":"((?:[^"\\]|\\.)*)"/g)];
   const found = all.length ? JSON.parse(`"${all.at(-1)[1]}"`) : null;
   const cwd = found ? sessionFolder(transcript, [found]) : null;
+  return existing(cwd);
+}
+
+// `cwd` if it is still a folder, else null.
+async function existing(cwd) {
   if (!cwd) return null;
   const d = await exec("test", ["-d", cwd]).catch(() => ({ code: 1 }));
   return d.code === 0 ? cwd : null;
@@ -150,11 +160,13 @@ async function lastFolder(transcript) {
 async function open(transcript) {
   const id = sessionId(transcript);
   if (!id) return say(`Not a Claude transcript: ${transcript}`);
-  const running = runningTerminal(id, terminals());
+  const grok = grokLink(transcript);
+  const running = grok ? terminals().find((t) => grokChat(t) === grok && !t.address.includes("/"))?.address : runningTerminal(id, terminals());
   log(`open ${id}: ${running ? `running in ${running}, focusing` : "not running, resuming"}`);
   if (running) return run("agent.focus", { terminal: running });
-  const argv = resumeArgv(transcript, { modes: await modes(), home: home() });
-  const folder = (await lastFolder(transcript)) ?? home();
+  const kept = grok ? await grokKept(grok) : null;
+  const argv = grok ? grokResumeArgv(grok, kept) : resumeArgv(transcript, { modes: await modes(), home: home() });
+  const folder = (grok ? await existing(kept.cwd) : await lastFolder(transcript)) ?? home();
   // A space already working in its folder (dotfiles, say) gets it as a new tab; else a new space.
   const space = spaceFor(folder, spaces(), panes(), home());
   log(`open: space for ${folder}: ${space ?? "none, a new space"}`);
@@ -190,7 +202,8 @@ async function restart(address, cx) {
     ? sessionFolder(transcript, [t.labels?.["claude.cwd"], fg.cwd, t.cwd])
     : fg.cwd ?? t.cwd ?? null;
   const agentHome = agent in HOME_VAR ? await agentHomeOf(agent, fg) : null;
-  const line = resumeLine(agent, { id: t.session.id, folder, transcript, agentHome, home: home() });
+  const mode = agent === "grok" ? (await grokKept(t.session.id)).mode : null;
+  const line = resumeLine(agent, { id: t.session.id, folder, transcript, agentHome, mode, home: home() });
   log(`restart ${address}: will type ${line}`);
 
   const kill = async (sig) => {

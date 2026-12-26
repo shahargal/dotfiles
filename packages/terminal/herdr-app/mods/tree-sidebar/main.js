@@ -36,7 +36,7 @@ import { prsByBranch, agentPrBranch, branchAgents } from "./agent-model/pull-req
 import { NOTIFY_GLYPH, watchedSpaces } from "./notify-mark.js";
 import { isWatched } from "./agent-model/notify.js";
 import { makeActivity } from "./activity.js";
-import { makeGrokActivity, grokPeekFile, parseGrokPeek, runsGrok } from "./grok.js";
+import { makeGrokActivity, grokId, grokPeekFile, grokStatusFile, grokForksFile, parseGrokPeek, parseBackground, runsGrok, withGrokLinks } from "./grok.js";
 import { parsePeek, tailCommand } from "./agent-model/peek.js";
 import { parseForks, lineageOf, linkLabel } from "./agent-model/lineage.js";
 import { makeHover, keyDismiss } from "./hover.js";
@@ -278,6 +278,7 @@ export default class TreeSidebar extends View {
         const sleep = (ms) => this.sleep(ms, cx);
         this.activity = makeActivity({ watchFolder, exec, readdir, readFile, now: Date.now, sleep, platform: platform(), cfg: this.config(theme()) });
         this.grokActivity = makeGrokActivity({ lingerMs: this.config(theme()).subagent_linger_ms });
+        cx.timer.every(2000, (cx) => this.readGrokBackground(cx));
         this.activityActions = {
           toggleExpanded: (address) => { this.toggleIn(this.hidden.subagents, address); cx.notify(); },
           toggleHistory: (address) => { this.toggleIn(this.hidden.history, address); cx.notify(); },
@@ -399,6 +400,23 @@ export default class TreeSidebar extends View {
     });
   }
 
+  // Grok's hook lists its background commands in the chat's file at each turn end.
+  readGrokBackground(cx) {
+    for (const t of terminals()) {
+      const id = t.address.includes("/") ? null : grokId(t);
+      if (!id) continue;
+      cx.spawn(async (cx) => {
+        const text = await readTextFile(grokPeekFile(id, home())).catch(() => null);
+        if (this.grokActivity.background(t.address, parseBackground(text))) cx.notify();
+      });
+    }
+  }
+
+  async readGrokPeek(id) {
+    const [kept, status] = await Promise.all([grokPeekFile(id, home()), grokStatusFile(id, home())].map((f) => readTextFile(f).catch(() => null)));
+    return parseGrokPeek(kept, status);
+  }
+
   activitySnapshot(address) {
     return this.grokActivity.snapshot(address) ?? this.activity.snapshot(address);
   }
@@ -412,19 +430,19 @@ export default class TreeSidebar extends View {
   // The hover card of agent `a` wants its transcript's facts: read its tail again unless nothing
   // changed (same transcript, status and status time) since the last read. Local agents only.
   wantPeek(a, cx) {
-    const grok = grokPeekFile(terminals().find((t) => t.address === a.address), home());
+    const grok = grokId(terminals().find((t) => t.address === a.address));
     const path = grok ?? a.labels?.["claude.transcript"];
     if (typeof path !== "string" || !path || a.address.includes("/")) return;
     const key = `${path}|${a.status}|${a.since ?? ""}`;
     const e = this.peeks.get(a.address) ?? { key: null, peek: null, loading: false };
-    if (e.loading || e.key === key) return;
+    if (e.loading || (e.key === key && !grok)) return; // Grok's files are small and written on their own time
     e.loading = true;
     this.peeks.set(a.address, e);
     cx.spawn(async (cx) => {
       try {
         if (grok) {
-          e.peek = parseGrokPeek(await readTextFile(grok).catch(() => null));
-          e.lineage = null;
+          e.peek = await this.readGrokPeek(grok);
+          e.lineage = await this.readLineage(`grok/${grok}.jsonl`, grokForksFile(home()), (k) => this.readGrokPeek(k.id));
         } else {
           const [cmd, args] = tailCommand(path);
           const res = await exec(cmd, args, { timeout: 5000 });
@@ -441,17 +459,19 @@ export default class TreeSidebar extends View {
 
   // The hover card's fork lineage (mods/fork): the session's parent and forks from
   // claude-forks.tsv, each labeled from its own transcript's tail. Null when it has none.
-  async readLineage(path) {
+  // Grok's come from `file` grok-forks.tsv, labeled by `peekLink`.
+  async readLineage(path, file = `${home()}/.local/state/herdr-app/claude-forks.tsv`, peekLink = null) {
     const id = path.slice(path.lastIndexOf("/") + 1).replace(/\.jsonl$/, "");
-    const tsv = await readTextFile(`${home()}/.local/state/herdr-app/claude-forks.tsv`).catch(() => null);
-    if (!tsv) { console.log(`fork: lineage of ${id}: claude-forks.tsv missing or empty`); return null; }
+    const tsv = await readTextFile(file).catch(() => null);
+    if (!tsv) { console.log(`fork: lineage of ${id}: ${file} missing or empty`); return null; }
     const l = lineageOf(parseForks(tsv), id);
     const links = [...(l.parent ? [l.parent] : []), ...l.forks];
     console.log(`fork: lineage of ${id}: parent ${l.parent?.id ?? "none"}, ${l.forks.length + l.more} fork(s)`);
     if (!links.length) return null;
     await Promise.all(links.map(async (k) => {
       let peek = null;
-      if (k.transcript) {
+      if (peekLink) peek = await peekLink(k);
+      else if (k.transcript) {
         const [cmd, args] = tailCommand(k.transcript);
         const r = await exec(cmd, args, { timeout: 5000 }).catch(() => null);
         if (r?.stdout) peek = parsePeek(r.stdout);
@@ -1656,13 +1676,13 @@ export default class TreeSidebar extends View {
       const k = agentWhere(a, ps, spaceById, this.fg);
       const e = this.peeks.get(a.address);
       return { peek: e?.peek ?? null, loading: Boolean(e?.loading), expanded: this.peekOpen.has(a.address), armed: hover.armed, branch: (k && this.git[k]?.branch) || null, cwd: this.fg[a.address] || ps.find((p) => p.pane === a.pane)?.cwd || null, home: home(), copy,
-        lineage: e?.lineage ?? null, terminals: terminals(), openLink: (transcript, cx) => { console.log(`fork: hover card link to ${transcript}`); this.closeCards(cx); run(`fork.open:${transcript}`); },
+        lineage: e?.lineage ?? null, terminals: withGrokLinks(terminals()), openLink: (transcript, cx) => { console.log(`fork: hover card link to ${transcript}`); this.closeCards(cx); run(`fork.open:${transcript}`); },
         link: hover === this.hover ? linkHooks : undefined };
     };
     // The lineage links of an agent hover card open a nested card (render/peek-card.js) on this.innerHover.
     // The agent running link `k`: its terminal by the transcript label (terminals() carry labels), with them.
     const runningOf = (k) => {
-      const t = terminals().find((x) => String(x.labels?.["claude.transcript"] ?? "").endsWith(`/${k.id}.jsonl`));
+      const t = withGrokLinks(terminals()).find((x) => String(x.labels?.["claude.transcript"] ?? "").endsWith(`/${k.id}.jsonl`));
       const a = t && agents().find((x) => x.address === t.address);
       return a ? { ...a, labels: { ...(t.labels ?? {}), ...(a.labels ?? {}) } } : null;
     };
@@ -1674,7 +1694,7 @@ export default class TreeSidebar extends View {
         const address = `session:${k.id}`;
         const agent = { address, status: null, labels: {} };
         return { agent, info: { name: k.label, peek: k.peek ?? null, loading: false, notRunning: true, expanded: this.peekOpen.has(address), armed: this.innerHover.armed,
-          branch: k.peek?.branch ?? null, cwd: k.peek?.cwd ?? null, home: home(), copy, lineage: null, terminals: terminals(), openLink: (transcript, cx) => { this.closeCards(cx); run(`fork.open:${transcript}`); },
+          branch: k.peek?.branch ?? null, cwd: k.peek?.cwd ?? null, home: home(), copy, lineage: null, terminals: withGrokLinks(terminals()), openLink: (transcript, cx) => { this.closeCards(cx); run(`fork.open:${transcript}`); },
           toggle: (cx) => { this.toggleIn(this.peekOpen, address); cx.notify(); } } };
       },
       hover: (k, part, hovered, cx) => {

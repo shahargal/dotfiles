@@ -26,6 +26,19 @@ duration_ms=$(get '.cost.total_duration_ms')
 branch=$(get '.workspace.branch')
 cwd=$(get '.workspace.current_dir // .cwd')
 
+# The Herdr app's hover card shows the model and context (mods/tree-sidebar/grok.js).
+if [ -n "${HC_TERMINAL_ID:-}" ] && [ -z "${REX_BLOCK:-}" ]; then
+  (
+    umask 077
+    id=$(get '.session_id')
+    [[ $id =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ ]] || exit
+    file=$HOME/.local/state/herdr-app/grok-status/$id.json
+    new=$(jq -c '{model: .model.display_name, context: .context_window.context_tokens}' <<<"$input")
+    [ -n "$new" ] && [ "$new" != "$(cat "$file")" ] || exit
+    mkdir -p "${file%/*}" && printf '%s\n' "$new" >"$file.$$" && mv -f "$file.$$" "$file"
+  ) >/dev/null 2>&1
+fi
+
 label="${model:-unknown}"
 [ -n "$effort" ] && label="$label $(printf '%s' "${effort:0:1}" | tr '[:lower:]' '[:upper:]')${effort:1}"
 
