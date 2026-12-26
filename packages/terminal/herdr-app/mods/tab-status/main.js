@@ -1,3 +1,4 @@
+import { themedProps } from "./light.js";
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle, Popup } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, agents, terminals, props, focused, nextCommand } from "herdr";
@@ -269,7 +270,7 @@ export default class Tabs extends View {
     const em = motion();
     // (Pills: the chats' agents, which easymotion focuses with agent.focus.)
     publish("tabs", plan ? entries.map(e => e.chat ? `agent:${e.chat.terminal}` : `tab:${e.tab.id}`) : shown.map(tab => `tab:${tab.id}`));
-    const sp = resolveProps(props());
+    const sp = resolveProps(themedProps(props(), theme()));
     const fill = sp.activeFill ?? alpha(t.foreground, 0.075), hoverFill = alpha(t.foreground, 0.045);
     const stop = (_e, cx) => cx.stop_propagation();
     const leadOf = (c) => panes().find(p => p.tab === c.id && p.program?.agent) ?? panes().find(p => p.tab === c.id);

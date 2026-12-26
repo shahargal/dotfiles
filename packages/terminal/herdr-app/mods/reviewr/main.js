@@ -1,10 +1,12 @@
 // ctrl-b g (keys.json `reviewr.toggle`): open or close reviewr to the right of the focused pane, in
 // the git root of its folder. Same as Rex's reviewr_toggle and herdr's persiyanov.reviewr.toggle.
 import { View, div } from "gpui-kit";
-import { focused, panes, exec, home, run, notify, nextCommand } from "herdr";
+import { focused, panes, exec, home, run, notify, nextCommand, theme, themes } from "herdr";
 
 const NAME = "reviewr";
-const START = 'cd "$1" && exec "$HOME/.local/bin/herdr-reviewr"';
+const START = 'cd "$1" && exec "$HOME/.local/bin/herdr-reviewr" --theme "$2"';
+// Reviewr's own theme, to match the app's; one already open keeps the theme it started with.
+const reviewrTheme = () => (themes().find((t) => t.colors.background === theme().background)?.light ? "catppuccin-latte" : "catppuccin");
 const sleep = (cx, ms) => cx.sleep(ms);
 
 async function toggle(cx) {
@@ -19,7 +21,7 @@ async function toggle(cx) {
   const top = await exec("git", ["-C", cwd, "rev-parse", "--show-toplevel"]).catch(() => null);
   const dir = top?.code === 0 ? top.stdout.trim() : cwd;
   const before = new Set(inTab().map((p) => p.pane));
-  run("pane.split", { pane: f.pane, direction: "right", size: 0.3, argv: ["/bin/sh", "-c", START, "sh", dir] });
+  run("pane.split", { pane: f.pane, direction: "right", size: 0.3, argv: ["/bin/sh", "-c", START, "sh", dir, reviewrTheme()] });
   // The command returns no id: the new pane is the one that wasn't there. Its name is how the next
   // press finds it.
   for (let i = 0; i < 40; i++) {

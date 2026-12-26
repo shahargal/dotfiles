@@ -180,7 +180,71 @@
                   "worktree_weight": 400,
                   "worktree_active_weight": 450,
                   "space_weight": 700,
-                  "space_active_weight": 800
+                  "space_active_weight": 800,
+                  "light": {
+                    "space_rows": [
+                      [
+                        {
+                          "token": "index",
+                          "format": "{}"
+                        },
+                        "name",
+                        "branch",
+                        "git_status",
+                        {
+                          "token": "$notify",
+                          "fg": "#c74a00",
+                          "bold": true
+                        }
+                      ]
+                    ],
+                    "agent_rows": [
+                      [
+                        {
+                          "token": "agent_index",
+                          "fg": "#8839ef",
+                          "focused": {
+                            "fg": "#6c1fd1",
+                            "bold": true
+                          }
+                        },
+                        "status",
+                        {
+                          "token": "tab_stripped",
+                          "prefix": "{}| "
+                        }
+                      ]
+                    ],
+                    "colors": {
+                      "index": "#5b5fd6",
+                      "index_focused": "#7c3aed",
+                      "tab": "#7c3aed",
+                      "tab_focused": "#6c1fd1",
+                      "agent_index": "#3553d1",
+                      "agent_index_focused": "#1e40af",
+                      "subagent": "#7a6a00",
+                      "subagent_focused": "#5e5200",
+                      "shell": "#147a80",
+                      "shell_focused": "#0d5c61",
+                      "connector": "#8c8fa1",
+                      "header": "#1e66f51f",
+                      "header_divider": "#1e66f538",
+                      "done": "#2f7d20",
+                      "idle": "#2f7d20c4",
+                      "active_border": "#1e66f5",
+                      "focused_row": "#1e66f529",
+                      "agent_title": "#3a45b8",
+                      "agent_title_focused": "#1e40af",
+                      "worktree_title": "#4a4fc4",
+                      "worktree_title_active": "#6c1fd1",
+                      "space_title": "#4a4fc4",
+                      "space_title_active": "#6c1fd1",
+                      "worktree_index": "#5b5fd6",
+                      "worktree_index_active": "#7c3aed",
+                      "review": "#9a5b00",
+                      "pr_merged": "#8839ef"
+                    }
+                  }
                 }
               }
             },
@@ -211,7 +275,23 @@
                     "merged": "#cba6f7",
                     "id": "#5c6fae"
                   },
-                  "glyph_font": "CaskaydiaCove NFM"
+                  "glyph_font": "CaskaydiaCove NFM",
+                  "light": {
+                    "colors": {
+                      "conflict": "#d20f39",
+                      "approved": "#2f7d20",
+                      "changes": "#d20f39",
+                      "review": "#1e66f5",
+                      "human_threads": "#9a5b00",
+                      "bot_threads": "#9a5b00",
+                      "ci_pass": "#2f7d20",
+                      "ci_fail": "#d20f39",
+                      "ci_run": "#c74a00",
+                      "queued": "#c74a00",
+                      "merged": "#8839ef",
+                      "id": "#6c6f85"
+                    }
+                  }
                 }
               }
             }
@@ -372,7 +452,17 @@
               "fg": "#11111b",
               "glyph_font": "CaskaydiaCove NFM",
               "active_fill": "#ffffff17",
-              "glyph_size": 14
+              "glyph_size": 14,
+              "light": {
+                "active_fill": "#4c4f691f",
+                "fg": "#ffffff",
+                "status_colors": {
+                  "blocked": "#cf1313",
+                  "working": "#c74a00",
+                  "done": "#2f7d20",
+                  "idle": "#4b7f43"
+                }
+              }
             }
           }
         },

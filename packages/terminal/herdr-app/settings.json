@@ -3,5 +3,8 @@
   "font_ligatures": false,
   "option_as_alt": "on",
   "telemetry": false,
-  "theme": "ofirkai"
+  "theme": {
+    "light": "catppuccin-latte",
+    "dark": "ofirkai"
+  }
 }

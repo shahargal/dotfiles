@@ -13,6 +13,7 @@ import { platform } from "os";
 import { resolveProps } from "./props.js";
 import { agentClick } from "./zoom-keep.js";
 import { prSectionColors } from "./pr-tokens.js";
+import { themedProps } from "./light.js";
 import { buildTree, flattenRows } from "./tree.js";
 import { nestSpaces } from "./agent-model/space-tree.js";
 import { planWorktreeMoves, programFolder, dropNesting } from "./worktree-spaces.js";
@@ -970,10 +971,10 @@ export default class TreeSidebar extends View {
   // The resolved props, kept until the props or the theme change; each warning is logged once.
   config(t) {
     // The PR section's colors too: a space's PR tokens are drawn in them.
-    const prColors = prSectionColors(layout());
+    const prColors = prSectionColors(layout(), t);
     const key = JSON.stringify([props() ?? null, t, prColors]);
     if (this.cfgKey !== key) {
-      const { cfg, warnings } = resolveProps(props(), t);
+      const { cfg, warnings } = resolveProps(themedProps(props(), t), t);
       for (const w of warnings) this.warn(w);
       this.cfg = { ...cfg, prColors };
       this.cfgKey = key;

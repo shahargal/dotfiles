@@ -32,11 +32,16 @@ dst = "~/.config/herdr-app/keys.json"
 # Look and mods from Ofir's dotfiles (ofirgall/dotfiles, packages/herdr/herdr-app), with our font for
 # the icons. Edits: popup's reload never runs dots apply and its ez always targets the app; pull-requests
 # has a refresh command; copy-mode also takes the keys of Rex's copy mode. mods/reviewr is ours.
+# tree-sidebar, pull-requests and tab-status take a `light` prop (light.js): their colors on a light theme.
 # easymotion, fork, sizes, tree-sidebar and reviewr need the fork of the app.
 # A changed mod loads after an app restart.
 [[files]]
 src = "themes/ofirkai.json"
 dst = "~/.config/herdr-app/themes/ofirkai.json"
+
+[[files]]
+src = "themes/catppuccin-latte.json"
+dst = "~/.config/herdr-app/themes/catppuccin-latte.json"
 
 [[files]]
 src = "layouts/ofir.json"

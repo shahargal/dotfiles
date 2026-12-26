@@ -9,14 +9,16 @@ const PR_SECTION_DEFAULTS = {
 };
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
+import { themedProps } from "./light.js";
+
 /** The `colors` prop of the layout's pull-requests block ({} without colors), or null without the block. */
-export function prSectionColors(node) {
+export function prSectionColors(node, theme) {
   if (node?.content?.mod === "pull-requests") {
-    const c = node.content.props?.colors;
+    const c = themedProps(node.content.props, theme)?.colors;
     return c && typeof c === "object" ? c : {};
   }
   for (const child of node?.children ?? []) {
-    const found = prSectionColors(child);
+    const found = prSectionColors(child, theme);
     if (found) return found;
   }
   return null;

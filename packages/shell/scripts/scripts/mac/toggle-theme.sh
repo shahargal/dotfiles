@@ -15,7 +15,8 @@ switch_to_dark() {
 
     echo "Switching to dark mode..."
 
-    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' 2>/dev/null || true
+    # Rex and the Herdr app follow macOS's mode by themselves. Stops here if macOS refuses the switch.
+    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
 
     # generate-config.sh picks the theme by this file
     rm -f "$INDICATOR"
@@ -33,7 +34,7 @@ switch_to_light() {
 
     echo "Switching to light mode..."
 
-    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' 2>/dev/null || true
+    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
 
     # generate-config.sh picks the theme by this file
     touch "$INDICATOR"

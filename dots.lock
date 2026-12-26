@@ -798,8 +798,8 @@ tree = "sha256:ebc2878196eecaa65abb2c67af2c283e6019e6b098247e568c77b26cd7de3a3a"
 
 [[content]]
 item = "pkg:claude"
-rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
-tree = "sha256:552916ea728735c52dbff44041948f3bfcfc805ea90e180ba3fcde50414c7985"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:ede8e1e8d959168fae24911bd0eda01cd5dddf045b943b9929451d4d91daf7c3"
 
 [[content]]
 item = "pkg:codex"
@@ -963,8 +963,8 @@ tree = "sha256:b3e3cad1d79e2e1f7d109a45f3cfff0393545d1cccba668d524a90cc25ab914d"
 
 [[content]]
 item = "pkg:herdr-core"
-rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
-tree = "sha256:a0598420f3f8eed52b64a4da84bf6f86f76d1f2871df010cb155c16f06ce2787"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:7e1c185e269007c3ee05dfc613d7edc128dff6e555aa65260310d62715b34d55"
 
 [[content]]
 item = "pkg:herdr-last-tab"
@@ -985,6 +985,11 @@ tree = "sha256:f55fb7eda3f80dee9a547813109c56c92ee4d5296212ac60de4d418ed95afc15"
 item = "pkg:herdr-nvim-aware"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:16def68036ee28f0b0fc4fc267c5eecb30515b4a1e40a7b21e1a7330fcd668b1"
+
+[[content]]
+item = "pkg:herdr-zig"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:5648d4fb58e9e165bcefe78f7ebba2d99c80df4f9d9a8e170999971089be89c7"
 
 [[content]]
 item = "pkg:homebrew"
@@ -1127,6 +1132,11 @@ rev = "316cd89518fc4f04aa160f27f5c88d1e3097c3ac"
 tree = "sha256:edae63875849788080f851182d4ce74b003dd44240b743bf334b418484b90333"
 
 [[content]]
+item = "pkg:pillow"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:7eb379b45aed4cd183a48acc9bc5113d18a1cdf30f24d02fc21ba9ad04a84b77"
+
+[[content]]
 item = "pkg:profile"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:906712dd43f08bdcc30814375e4ddef2e34d564008794228e350dafcede861f9"
@@ -1138,8 +1148,8 @@ tree = "sha256:bef2bf9bede118575547cb67f366144064ea97d888defd2121e1e524f198af39"
 
 [[content]]
 item = "pkg:rex"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:296ef05d6c975323b37bf7b594fc472be60f87e64d27cdd6f65ba91e3b289ff9"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:82a527f541258aaf83224d43a284b6fc224f3c67ca72b2aeb35a2e584c90e1f3"
 
 [[content]]
 item = "pkg:ripgrep"
@@ -1223,5 +1233,5 @@ tree = "sha256:af35ef7a9fdd5059c75942db302ec68c8fb26f6ad4ee73ed22aa46267b2c428b"
 
 [[content]]
 item = "pkg:zsh"
-rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
-tree = "sha256:84f5209fb90050f9de4eb2c9d823a27e62a9bdd6d6c12dac0e9837bbd5dccb1c"
+rev = "f902411a4b49d34e7555abb16b463561da38395a"
+tree = "sha256:c6ad79713998af47fd5d70f437cdee15b2daaefc554c6cbffd3125cb0024f871"

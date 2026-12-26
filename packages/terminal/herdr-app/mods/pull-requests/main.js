@@ -2,6 +2,7 @@
 // One window polls GitHub (the holder of the lease in the doc `herdr.pull-requests`);
 // every window follows the doc and draws it. Look follows the fork's
 // src/client/shell/pull_request_sidebar.rs.
+import { themedProps } from "./light.js";
 import { View, div, svg } from "gpui-kit";
 import * as herdr from "herdr";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
@@ -362,7 +363,7 @@ export default class PullRequests extends View {
   render() {
     this.coverWebs(Boolean(this.hover.shown));
     const t = theme();
-    const cfg = config(props());
+    const cfg = config(themedProps(props(), theme()));
     const c = palette(cfg, t);
     this.font = cfg.glyph_font;
     const value = this.value;
