@@ -7,5 +7,19 @@
       "Bash(git -C agents-status status)",
       "Bash(git add *)"
     ]
+  },
+  "skillOverrides": {
+    "openspec-apply-change": "off",
+    "openspec-archive-change": "off",
+    "openspec-explore": "off",
+    "openspec-propose": "off",
+    "openspec-sync-specs": "off",
+    "openspec-update-change": "off",
+    "opsx:apply": "off",
+    "opsx:archive": "off",
+    "opsx:explore": "off",
+    "opsx:propose": "off",
+    "opsx:sync": "off",
+    "opsx:update": "off"
   }
 }

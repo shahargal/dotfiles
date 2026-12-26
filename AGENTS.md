@@ -49,6 +49,7 @@ All keybindings are Linux/Hyprland-native. macOS achieves parity via Karabiner t
 
 ## Working Rules
 
+- GitHub CLI: always run `gh` as `shahargal` (the personal account), never as `shahar-gal` (the work account), not even to test or read. The work account is usually gh's active one, so a bare `gh` uses it. Prefix every call: `GH_TOKEN="$(gh auth token --user shahargal)" gh ...`. If that token lookup fails, stop and tell the user; don't fall back to the active account. Don't run `gh auth switch` (it changes the account for every terminal) or a bare `gh auth status` (it checks both accounts).
 - Shell scripts should be bash unless POSIX sh is required.
 - Config files are symlinked by dots (`[[files]]` in `package.toml`). Don't copy — symlink.
 - AeroSpace scripts invoked via `exec-and-forget` must never block. Keep them fast.

@@ -72,10 +72,10 @@
     "command": "bash \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline-command.sh\""
   },
   "enabledPlugins": {
-    "lua-lsp@claude-plugins-official": true,
-    "clangd-lsp@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": false,
+    "clangd-lsp@claude-plugins-official": false,
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "pyright-lsp@claude-plugins-official": false,
     "superpowers@claude-plugins-official": false,
     "markdown-preview@claude-markdown-viewer": true
   },
@@ -94,5 +94,6 @@
   "theme": "auto",
   "editorMode": "normal",
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "disableClaudeAiConnectors": true
 }
