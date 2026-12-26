@@ -6,8 +6,8 @@ Paths are relative to the repo root.
 
 Ofir's forks of the Herdr 2 app (`ofirgall/herdr-app`) and its core (`ofirgall/herdr-core`, `hc`), built from source at a fixed commit, in `packages/terminal/herdr-app` and `herdr-core`. `herdr-zig` is Zig 0.16 for those builds only. The old herdr TUI (`packages/terminal/herdr`) stays.
 
-- The fork is `~/Applications/Herdr.app`. The official app (`/Applications/Herdr.app`, package `herdr-app-official`) is the way back. They share the bundle id, `~/.config/herdr-app` and the core, so run only one at a time.
-- `herdr-app` must be `~/.local/bin/herdr-app`. Homebrew's link `/opt/homebrew/bin/herdr-app` was deleted because it comes first on PATH; a reinstall of the cask puts it back.
+- The fork is `~/Applications/Herdr.app`, the only Herdr app installed. The official app is the Homebrew cask `herdr-app`. To go back to it: quit the fork, take `herdr-app` out of `bundles/terminal.toml` and install the cask. They share the bundle id, `~/.config/herdr-app` and the core, so never run both.
+- `herdr-app` must be `~/.local/bin/herdr-app`. The cask would add `/opt/homebrew/bin/herdr-app`, which comes first on PATH.
 - Update: change `rev` in both `package.toml`s, then `dots apply`. The app never updates itself. Don't accept a core update in the app or run `hc update`: both put the official core back.
 - `~/workspace/personal/herdr-app` and `herdr-core` are dots' clones, with `rev` checked out. For our own fork, change `url` (and `rev`).
 

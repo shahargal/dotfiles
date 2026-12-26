@@ -9,7 +9,6 @@ packages = [
   "herdr-zig",
   "herdr-core",
   "herdr-app",
-  "herdr-app-official",
   "extrakto-herdr",
   "herdr-automatic-rename",
   "herdr-navigator",

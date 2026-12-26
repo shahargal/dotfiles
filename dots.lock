@@ -344,14 +344,6 @@ locked_at = "2026-12-26T09:33:17Z"
 by_rev = "81b73b8f"
 
 [[pkg]]
-name = "herdr-app-official"
-platform = "macos-27.3/aarch64"
-provider = "brew"
-version = "0.1.21"
-locked_at = "2026-12-26T09:33:17Z"
-by_rev = "81b73b8f"
-
-[[pkg]]
 name = "herdr-automatic-rename"
 platform = "*"
 provider = "herdr-plugin"
