@@ -42,4 +42,5 @@ packages = [
   "pik",
   "mdp",
   "zoxide",
+  "pillow",
 ]

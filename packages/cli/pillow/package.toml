@@ -1,0 +1,6 @@
+schema = 1
+name = "pillow"
+description = "Python image library (PIL) for Homebrew's python3, used by agents on screenshots"
+providers_only = true
+
+[providers.brew]

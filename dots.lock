@@ -580,6 +580,14 @@ locked_at = "2026-12-25T19:45:13Z"
 by_rev = "2bdc9f2c"
 
 [[pkg]]
+name = "pillow"
+platform = "macos-27.3/aarch64"
+provider = "brew"
+version = "13.0.0"
+locked_at = "2026-12-26T09:14:23Z"
+by_rev = "81b73b8f"
+
+[[pkg]]
 name = "recursive-mono-nerd-font"
 platform = "macos-27.3/aarch64"
 provider = "brew"
