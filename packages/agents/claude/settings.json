@@ -6,6 +6,7 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "SessionStart": [
       {
@@ -87,13 +88,13 @@
       "effortLevel": "high"
     },
     "claude-opus-5-6": {
-      "effortLevel": "medium"
+      "effortLevel": "medium",
+      "autoCompactWindow": 1000000
     }
   },
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
   "editorMode": "normal",
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
-  "disableClaudeAiConnectors": true
+  "skipAutoPermissionPrompt": true
 }
