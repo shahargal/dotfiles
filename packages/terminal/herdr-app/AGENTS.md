@@ -16,6 +16,7 @@ Ofir's forks of the Herdr 2 app (`ofirgall/herdr-app`) and its core (`ofirgall/h
 - Check with `herdr-app check <mod>` and `herdr-app status` (`errors`). `herdr-app shot FILE` takes a screenshot. A changed mod loads after an app restart.
 - Agents: Herdr reads the same OSC 7501 / 7577 reports as Rex. `rex-status.sh` (Cursor) and `rex-resume.sh` (Grok) run when `REX_BLOCK` or `HC_TERMINAL_ID` is set.
 - Claude: `hooks/herdr-transcript.sh` and `hooks/herdr-resume.sh` are registered in `packages/agents/claude/settings.json` behind a `HC_TERMINAL_ID` check, so they do nothing in Rex. The fork mod needs the first, resuming a lost Claude pane the second.
+- Grok: `rex-resume.sh` adds the chat id (`session=`) to its report inside Herdr only; F8, fork and the hover card need it. Subagent rows come from the status records Grok reports itself (`mods/tree-sidebar/grok.js`). `packages/agents/grok/herdr-peek.sh` (`hooks/herdr.json`, UserPromptSubmit / Stop) keeps each chat's last prompt and reply for the hover card in `~/.local/state/herdr-app/grok-peeks/`, private, 30 days. Both hooks can block Grok: print nothing, exit 0. A fork or F8 resume starts with Grok's default permission mode, not the one the chat was started with.
 - `post_init.zsh` doesn't auto-start `ez` when `HC_TERMINAL_ID` is set, else each new space opens a picker.
 - Known limit (ez / Herdr): renaming an ez session while its space is open leaves the old space behind.
 - The PR panel uses the active `gh` account only.

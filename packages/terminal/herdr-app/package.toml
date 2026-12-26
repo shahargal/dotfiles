@@ -33,6 +33,7 @@ dst = "~/.config/herdr-app/keys.json"
 # the icons. Edits: popup's reload never runs dots apply and its ez always targets the app; pull-requests
 # has a refresh command; copy-mode also takes the keys of Rex's copy mode. mods/reviewr is ours.
 # tree-sidebar, pull-requests and tab-status take a `light` prop (light.js): their colors on a light theme.
+# Grok: fork and nvim-aware's F8 take it, term-menu offers its fork, tree-sidebar shows its subagents and hover card (grok.js).
 # easymotion, fork, sizes, tree-sidebar and reviewr need the fork of the app.
 # A changed mod loads after an app restart.
 [[files]]

@@ -75,9 +75,9 @@ function items(p, git) {
                 : ["Send right-clicks to pane", "terminal.right_click", { terminal: term.address, to: "program" }],
             ]
           : []),
-        // A Claude chat forks (mods/fork): into a new tab of its space, or a split beside it.
+        // A Claude or Grok chat forks (mods/fork): into a new tab of its space, or a split beside it.
         ...((() => { console.log(`fork: term-menu for ${tg.terminal}: ${term ? (term.labels?.["claude.transcript"] ? "a Claude chat, fork items shown" : "no claude.transcript label, no fork items") : "terminal not found"}`); return []; })()),
-        ...(term?.labels?.["claude.transcript"] && !term.address.includes("/")
+        ...((term?.labels?.["claude.transcript"] || (term?.session?.agent === "grok" && term.program?.key === "grok")) && !term.address.includes("/")
           ? [
               ["Fork chat", `fork.tab:${term.address}`, {}],
               ["Fork chat → split", `fork.split:${term.address}`, {}],

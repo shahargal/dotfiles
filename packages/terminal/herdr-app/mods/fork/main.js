@@ -1,9 +1,9 @@
-// Forking Claude chats. fork.tab[:<terminal>] (ctrl-b f, the agent menu's "Fork chat") and
+// Forking Claude and Grok chats. fork.tab[:<terminal>] (ctrl-b f, the agent menu's "Fork chat") and
 // fork.split[:<terminal>] (ctrl-b shift-f, "Fork chat → split") fork that terminal's Claude
 // session (default: the focused one) into a new tab of its space or a split beside it.
 // fork.open:<transcript> (the hover card's lineage links) focuses the terminal running that
 // session, else resumes it in a new space. fork.restart[:<terminal>] (F8, through nvim-aware)
-// ends that terminal's Claude or Codex and resumes the same chat in its shell, in place. herdr-fork (the fork-msg skill) leaves
+// ends that terminal's Claude, Codex or Grok and resumes the same chat in its shell, in place. herdr-fork (the fork-msg skill) leaves
 // fork-requests/<terminal>.json ({message, session, transcript}) and runs fork.tab:<terminal>.
 // The fork's SessionStart hook (herdr-transcript.sh) records the lineage in claude-forks.tsv.
 import { View, div } from "gpui-kit";
@@ -11,7 +11,7 @@ import { nextCommand, notify, run, focused, terminals, agents, panes, spaces, ho
 import { randomUUID } from "crypto";
 import { isSidekick, sessionFolder, parseProcEnv, inheritedEnv, forkArgv, resumeArgv, runningTerminal, sessionId, forkName, parseRequest, parseCommand, parseModes } from "./agent-model/fork.js";
 import { spaceFor } from "./space-for.js";
-import { runningAgent, resumeLine } from "./restart.js";
+import { runningAgent, resumeLine, grokChat, grokForkArgv, HOME_VAR } from "./restart.js";
 
 const state = () => `${home()}/.local/state/herdr-app`;
 // Every step logs to herdr-app.log as "fork: …" (grep fork: ~/.config/herdr-app/herdr-app.log).
@@ -66,22 +66,8 @@ async function procEnv(fg) {
   return all;
 }
 
-async function fork(verb, address, cx) {
-  const f = focused();
-  log(`${verb}: asked for ${address ?? "(focused)"}; focused ${JSON.stringify({ terminal: f?.terminal ?? null, shown: f?.shown ?? null, agent: f?.agent ?? null })}`);
-  address = address ?? f?.shown ?? f?.terminal ?? null;
-  const term = address ? terminals().find((t) => t.address === address) : null;
-  log(`${verb}: terminal ${address} ${term ? `found, labels ${JSON.stringify(term.labels ?? {})}` : "not in terminals()"}`);
-  const req = term && !address.includes("/") ? await takeRequest(address) : null;
-  const transcript = req?.transcript ?? term?.labels?.["claude.transcript"];
-  if (!transcript || address.includes("/")) return say("No Claude chat to fork here", "warning");
-  const child = req?.session ?? randomUUID();
-  const ms = await modes();
-  const argv = forkArgv(transcript, { child, message: req?.message ?? null, modes: ms, home: home(), inherit: await parentEnv(address) });
-  if (!argv) return say(`No session in ${transcript}`);
-  log(`${verb}: transcript ${transcript}${req?.transcript ? " (from the request)" : " (from the label)"}, child ${child}`);
-  const folder = sessionFolder(transcript, [term.labels["claude.cwd"], term.foreground?.cwd, term.cwd]) ?? undefined;
-  log(`${verb}: folder ${folder} (claude.cwd ${term.labels["claude.cwd"] ?? "-"}, project ${transcript.split("/").at(-2)})`);
+// Opens a fork's argv in a split beside terminal `address`, or a new tab of its space.
+function place(verb, address, argv, folder) {
   const agent = agents().find((a) => a.address === address);
   const pane = agent?.pane ?? panes().find((p) => p.terminal === address)?.pane ?? null;
   if (verb === "split" && pane) {
@@ -95,6 +81,39 @@ async function fork(verb, address, cx) {
     log(`tab.new ${JSON.stringify({ ...args, argv: shown(argv) })}`);
     log(`tab.new returned ${JSON.stringify(run("tab.new", args))}`);
   }
+}
+
+// The settings folder a running Codex or Grok ({pid, argv}, from hc get) was given, or null.
+async function agentHomeOf(agent, fg) {
+  return (await procEnv(fg)).find(([k]) => k === HOME_VAR[agent])?.[1] ?? null;
+}
+
+async function forkGrok(verb, address, term, id) {
+  const r = await hc(["get", address, "--json"]);
+  const fg = r.code === 0 ? JSON.parse(r.stdout)?.foreground : null;
+  const argv = grokForkArgv(id, { agentHome: await agentHomeOf("grok", fg), home: home() });
+  place(verb, address, argv, fg?.cwd ?? term.foreground?.cwd ?? term.cwd ?? undefined);
+}
+
+async function fork(verb, address, cx) {
+  const f = focused();
+  log(`${verb}: asked for ${address ?? "(focused)"}; focused ${JSON.stringify({ terminal: f?.terminal ?? null, shown: f?.shown ?? null, agent: f?.agent ?? null })}`);
+  address = address ?? f?.shown ?? f?.terminal ?? null;
+  const term = address ? terminals().find((t) => t.address === address) : null;
+  log(`${verb}: terminal ${address} ${term ? `found, labels ${JSON.stringify(term.labels ?? {})}` : "not in terminals()"}`);
+  const grok = grokChat(term);
+  if (grok && !address.includes("/")) return forkGrok(verb, address, term, grok);
+  const req = term && !address.includes("/") ? await takeRequest(address) : null;
+  const transcript = req?.transcript ?? term?.labels?.["claude.transcript"];
+  if (!transcript || address.includes("/")) return say("No Claude or Grok chat to fork here", "warning");
+  const child = req?.session ?? randomUUID();
+  const ms = await modes();
+  const argv = forkArgv(transcript, { child, message: req?.message ?? null, modes: ms, home: home(), inherit: await parentEnv(address) });
+  if (!argv) return say(`No session in ${transcript}`);
+  log(`${verb}: transcript ${transcript}${req?.transcript ? " (from the request)" : " (from the label)"}, child ${child}`);
+  const folder = sessionFolder(transcript, [term.labels["claude.cwd"], term.foreground?.cwd, term.cwd]) ?? undefined;
+  log(`${verb}: folder ${folder} (claude.cwd ${term.labels["claude.cwd"] ?? "-"}, project ${transcript.split("/").at(-2)})`);
+  place(verb, address, argv, folder);
   // A sidekick fork's message can't ride kv's arguments (split on spaces): type it into the fork.
   if (req?.message && isSidekick(sessionId(transcript), ms)) cx.spawn(async (cx) => typeMessage(child, req.message, cx));
 }
@@ -164,14 +183,14 @@ async function restart(address, cx) {
   const programKey = terminals().find((x) => x.address === address)?.program?.key ?? null;
   const agent = runningAgent(t, programKey);
   log(`restart ${address}: session ${JSON.stringify(t?.session ?? null)}, foreground ${JSON.stringify(t?.foreground?.argv?.slice(0, 2) ?? null)}, program ${programKey} → ${agent ?? "nothing to restart"}`);
-  if (!agent) return say("No running Claude or Codex chat to restart here", "warning");
+  if (!agent) return say("No running Claude, Codex or Grok chat to restart here", "warning");
   const fg = t.foreground;
   const transcript = t.labels?.["claude.transcript"] ?? null;
   const folder = agent === "claude"
     ? sessionFolder(transcript, [t.labels?.["claude.cwd"], fg.cwd, t.cwd])
     : fg.cwd ?? t.cwd ?? null;
-  const codexHome = agent === "codex" ? ((await procEnv(fg)).find(([k]) => k === "CODEX_HOME")?.[1] ?? null) : null;
-  const line = resumeLine(agent, { id: t.session.id, folder, transcript, codexHome, home: home() });
+  const agentHome = agent in HOME_VAR ? await agentHomeOf(agent, fg) : null;
+  const line = resumeLine(agent, { id: t.session.id, folder, transcript, agentHome, home: home() });
   log(`restart ${address}: will type ${line}`);
 
   const kill = async (sig) => {

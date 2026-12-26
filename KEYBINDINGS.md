@@ -130,7 +130,7 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Prefix + e / Shift+e | ez popup: repos / all sessions |
 | Prefix + p / Shift+p | PR panel / refresh |
 | Prefix + g | Reviewr |
-| Prefix + f / Shift+f | Fork the Claude chat into a tab / split |
+| Prefix + f / Shift+f | Fork the Claude or Grok chat into a tab / split |
 | Prefix + ; | Easymotion: jump to a labelled space, tab or pane |
 | Cmd+Shift+= / Cmd+Shift+- | Terminal text bigger / smaller (AeroSpace has Cmd+= / Cmd+- / Cmd+0) |
 | Prefix + Shift+= / Shift+- | App bigger / smaller |

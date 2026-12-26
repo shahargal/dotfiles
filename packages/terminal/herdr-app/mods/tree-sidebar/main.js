@@ -36,6 +36,7 @@ import { prsByBranch, agentPrBranch, branchAgents } from "./agent-model/pull-req
 import { NOTIFY_GLYPH, watchedSpaces } from "./notify-mark.js";
 import { isWatched } from "./agent-model/notify.js";
 import { makeActivity } from "./activity.js";
+import { makeGrokActivity, grokPeekFile, parseGrokPeek, runsGrok } from "./grok.js";
 import { parsePeek, tailCommand } from "./agent-model/peek.js";
 import { parseForks, lineageOf, linkLabel } from "./agent-model/lineage.js";
 import { makeHover, keyDismiss } from "./hover.js";
@@ -276,6 +277,7 @@ export default class TreeSidebar extends View {
         this.runningDrawn = false; // a row that changes with the clock was drawn since the last tick
         const sleep = (ms) => this.sleep(ms, cx);
         this.activity = makeActivity({ watchFolder, exec, readdir, readFile, now: Date.now, sleep, platform: platform(), cfg: this.config(theme()) });
+        this.grokActivity = makeGrokActivity({ lingerMs: this.config(theme()).subagent_linger_ms });
         this.activityActions = {
           toggleExpanded: (address) => { this.toggleIn(this.hidden.subagents, address); cx.notify(); },
           toggleHistory: (address) => { this.toggleIn(this.hidden.history, address); cx.notify(); },
@@ -306,7 +308,8 @@ export default class TreeSidebar extends View {
 
   // Keeps the activity tracker in step with the terminals' labels; called from render().
   syncActivity() {
-    const labels = new Map(terminals().map((t) => [t.address, t.labels || {}]));
+    const labels = new Map(terminals().map((t) => [t.address, runsGrok(t) ? {} : t.labels || {}]));
+    this.grokActivity.sync(terminals());
     const live = agents();
     const tracked = [];
     for (const a of live) {
@@ -396,6 +399,10 @@ export default class TreeSidebar extends View {
     });
   }
 
+  activitySnapshot(address) {
+    return this.grokActivity.snapshot(address) ?? this.activity.snapshot(address);
+  }
+
   // Moves a tab into another space of its machine, whole (herdr-app's tab.move {space}): its
   // splits, zoom and zoom group, names and running terminals go with it; shown, it stays shown.
   moveTab(tab, space, index = null) {
@@ -405,7 +412,8 @@ export default class TreeSidebar extends View {
   // The hover card of agent `a` wants its transcript's facts: read its tail again unless nothing
   // changed (same transcript, status and status time) since the last read. Local agents only.
   wantPeek(a, cx) {
-    const path = a.labels?.["claude.transcript"];
+    const grok = grokPeekFile(terminals().find((t) => t.address === a.address), home());
+    const path = grok ?? a.labels?.["claude.transcript"];
     if (typeof path !== "string" || !path || a.address.includes("/")) return;
     const key = `${path}|${a.status}|${a.since ?? ""}`;
     const e = this.peeks.get(a.address) ?? { key: null, peek: null, loading: false };
@@ -414,10 +422,15 @@ export default class TreeSidebar extends View {
     this.peeks.set(a.address, e);
     cx.spawn(async (cx) => {
       try {
-        const [cmd, args] = tailCommand(path);
-        const res = await exec(cmd, args, { timeout: 5000 });
-        e.peek = parsePeek(res?.stdout ?? "");
-        e.lineage = await this.readLineage(path);
+        if (grok) {
+          e.peek = parseGrokPeek(await readTextFile(grok).catch(() => null));
+          e.lineage = null;
+        } else {
+          const [cmd, args] = tailCommand(path);
+          const res = await exec(cmd, args, { timeout: 5000 });
+          e.peek = parsePeek(res?.stdout ?? "");
+          e.lineage = await this.readLineage(path);
+        }
         e.key = key;
       } catch (err) { this.warn(`hover card for ${a.address}: ${err?.message ?? err}`); }
       e.loading = false;
@@ -1616,7 +1629,7 @@ export default class TreeSidebar extends View {
         };
         const focus = () => this.focusAgent(a.address);
         const mark = () => { this.runningDrawn = true; };
-        act = activityRows({ row, agent: a, theme: t, cfg, snapshot: this.activity.snapshot(a.address), view, actions: this.activityActions, focus, mark });
+        act = activityRows({ row, agent: a, theme: t, cfg, snapshot: this.activitySnapshot(a.address), view, actions: this.activityActions, focus, mark });
       }
       out.push([treeRow(row, {
         theme: t, cfg, lines, idPrefix: `agent-${a.address}`, em: { mo: this.em, key: `agent:${a.address}` }, toggle: null, trailing: act.trailing, extra: act.extra,
@@ -1752,7 +1765,7 @@ export default class TreeSidebar extends View {
           expanded: !this.hidden.subagents.has(a.address), history: this.hidden.history.has(a.address),
           showAllSubagents: this.fold.subagents.has(a.address), showAllShells: this.fold.shells.has(a.address),
         };
-        const r = cardActivity(t, cfg, a, this.activity.snapshot(a.address), view, this.activityActions, () => this.focusAgent(a.address));
+        const r = cardActivity(t, cfg, a, this.activitySnapshot(a.address), view, this.activityActions, () => this.focusAgent(a.address));
         if (r?.live) this.runningDrawn = true;
         return r;
       },

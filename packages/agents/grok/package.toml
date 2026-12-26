@@ -1,6 +1,6 @@
 schema = 1
 name = "grok"
-description = "Grok status line and Rex resume hook. Grok updates itself, install it by hand"
+description = "Grok status line, and hooks for Rex and the Herdr app. Grok updates itself, install it by hand"
 providers_only = true
 
 # Not an install: two tables in ~/.grok/config.toml, which Grok writes to as well.
@@ -20,3 +20,12 @@ dst = "~/.grok/rex-resume.sh"
 [[files]]
 src = "hooks/rex.json"
 dst = "~/.grok/hooks/rex.json"
+
+# The last prompt and reply, for the Herdr app's hover card.
+[[files]]
+src = "herdr-peek.sh"
+dst = "~/.grok/herdr-peek.sh"
+
+[[files]]
+src = "hooks/herdr.json"
+dst = "~/.grok/hooks/herdr.json"

@@ -42,6 +42,8 @@ done
 b64() { printf '%s' "$1" | base64 | tr -d '\n'; }
 body="pid=$pid:time=$(date +%s):argv=$(b64 grok),$(b64 --resume),$(b64 "$session")"
 [[ $cwd == /* ]] && body+=":cwd=$(b64 "$cwd")"
+# Herdr's own key: names the chat, for its restart, fork and hover card. Rex gets the standard report.
+[ -z "${REX_BLOCK:-}" ] && body+=":session=$(b64 "grok:$session")"
 mac=$(printf '%s:%s' "$body" "$token" | shasum -a 256 | cut -d' ' -f1)
 printf '\033]7577;%s:mac=%s\033\\' "$body" "$mac" 2>/dev/null >"$tty"
 exit 0
