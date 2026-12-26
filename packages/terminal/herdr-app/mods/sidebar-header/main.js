@@ -60,7 +60,27 @@ function openAnotherApp() {
   );
 }
 
+// The layout hides the macOS window buttons ("window_buttons": false). These replace them while the mouse is on the header.
+const lightsHidden = () => window()?.platform === "macos" && Boolean(window()?.buttons_hidden);
+const LIGHTS = [
+  ["close", "Close", "#ff5f57", `${ICONS}/x.svg`, () => run("window.close")],
+  ["minimize", "Minimize", "#febc2e", `${ICONS}/minus.svg`, () => run("window.minimize")],
+  // As the real green button; Herdr's own window.maximize only zooms. `window` here is Herdr's, not GPUI's.
+  ["fullscreen", "Full screen", "#28c840", `${OWN}/icons/fullscreen.svg`, () => globalThis.window.toggle_fullscreen()],
+];
+
 export default class SidebarHeader extends View {
+  init() {
+    this.hovered = false;
+  }
+  lights() {
+    return h_flex().id("lights").flex_none().gap(8).items_center().children(LIGHTS.map(([id, tip, color, icon, action]) =>
+      div().id(`light-${id}`).size(12).flex_none().flex().items_center().justify_center().rounded_full().bg(color).text_color("#00000099").tooltip(tip)
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        // The window goes from under the mouse, which may never report that it left.
+        .on_click((_e, cx) => { this.hovered = false; cx.notify(); action(); })
+        .child(svg(icon).size(8))));
+  }
   button(id, tip, label, action) {
     const t = theme();
     return div().id(id).size(22).flex_none().flex().items_center().justify_center().rounded(5).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
@@ -80,9 +100,12 @@ export default class SidebarHeader extends View {
     if (!titled && suffix) { setWindowTitle(NAME); titled = true; }
     const t = theme();
     const collapsed = narrow();
-    return h_flex().size_full().bg(t.chrome).pl(collapsed ? 6 : 14).pr(10).gap(2).items_center().text_size(12.5)
+    const lights = this.hovered && lightsHidden();
+    const logo = () => image("frame/welcome/herdr.png").size(16).rounded(4).flex_none();
+    return h_flex().id("header").size_full().bg(t.chrome).on_hover((on, cx) => { this.hovered = on; cx.notify(); }).pl(collapsed ? 6 : 14).pr(10).gap(2).items_center().text_size(12.5)
       .when(window()?.platform === "macos" && !window()?.fullscreen && !window()?.buttons_hidden && !collapsed, el => el.pl(76))
-      .when(!collapsed, el => el.child(h_flex().flex_1().min_w(0).gap(7).items_center().child(image("frame/welcome/herdr.png").size(16).rounded(4).flex_none()).child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(NAME))))
+      .when(!collapsed, el => el.child(h_flex().flex_1().min_w(0).gap(7).items_center().when(lights, (el) => el.child(this.lights())).when(!lights, (el) => el.child(logo()).child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(NAME)))))
+      .when(collapsed && lightsHidden(), el => el.child(h_flex().flex_1().justify_center().child(lights ? this.lights() : logo())))
       .when(!collapsed, el => el.child(this.modeSwitch(t)))
       .when(!collapsed, el => el.child(this.button("space-new", chatsMode() ? "New chat (starts in the focused chat's folder)" : "New space… (⌘N makes one at once)", svg(`${ICONS}/plus.svg`).size(12), () => (chatsMode() ? run("tree-sidebar.new-chat") : newSpace()))))
       .when(!collapsed, el => el.child(this.button("search", chatsMode() ? "Search chats" : "Search", svg(`${ICONS}/search.svg`).size(13), () => run("mod.open", { name: chatsMode() ? "resume" : "picker" }))))
