@@ -1,5 +1,8 @@
 {
-  "font": "CaskaydiaCove NFM",
+  "font": "Nerdwand Mono",
+  "font_weight": 300,
+  "font_weight_bold": 450,
+  "ui_font": "Nerdwand Mono",
   "font_ligatures": false,
   "option_as_alt": "on",
   "telemetry": false,

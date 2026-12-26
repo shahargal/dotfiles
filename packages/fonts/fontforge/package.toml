@@ -1,0 +1,6 @@
+schema = 1
+name = "fontforge"
+description = "Font editor, needed to patch the icons into Nerdwand Mono"
+bin = "fontforge"
+
+[providers.brew]

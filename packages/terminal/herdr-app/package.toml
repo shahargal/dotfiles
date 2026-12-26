@@ -3,7 +3,7 @@ name = "herdr-app"
 description = "Herdr 2 desktop app, built from Ofir's fork, on trial beside Rex"
 bin = "herdr-app"
 providers_only = true
-requires = ["rust", "herdr-zig", "herdr-core"]
+requires = ["rust", "herdr-zig", "herdr-core", "nerdwand-mono"]
 
 # A fixed commit: nothing moves until `rev` changes here. Installs ~/Applications/Herdr.app and links
 # ~/.local/bin/herdr-app. Only the desktop app: his phone app (mobile-web/) and its login service are left out.

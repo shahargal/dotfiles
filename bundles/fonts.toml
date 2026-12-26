@@ -7,7 +7,9 @@ packages = [
   "commit-mono-nerd-font",
   "iosevka-term-nerd-font",
   "jetbrains-mono-nerd-font",
+  "fontforge",
   "maple-mono-nf",
+  "nerdwand-mono",
   "recursive-mono-nerd-font",
   "ubuntu-mono-nerd-font",
 ]

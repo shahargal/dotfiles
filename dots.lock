@@ -248,6 +248,14 @@ locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
 [[pkg]]
+name = "fontforge"
+platform = "macos-27.3/aarch64"
+provider = "brew"
+version = "20251009_3"
+locked_at = "2026-12-26T12:13:27Z"
+by_rev = "963a23a0"
+
+[[pkg]]
 name = "fx"
 platform = "macos-27.3/aarch64"
 provider = "brew"
@@ -766,6 +774,11 @@ rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:d2584070dc41ba89fe5fe22d49a62154a23c1aeda1642d7dfe5d394bfc889f11"
 
 [[content]]
+item = "pkg:awake"
+rev = "963a23a065f0a5770192fd3805da1e7c21bdd8a7"
+tree = "sha256:4f28846d7bc3a72c4e81e3628c048e469ec04c010fa87602064a8db56fd4218e"
+
+[[content]]
 item = "pkg:awscli"
 rev = "7128134f9d7d822013d821450c7d2a9e2dd795a8"
 tree = "sha256:4797e72c1bfe98e3e7c69787f401fa3204e8f112ed24528f7bc7d2296b07476f"
@@ -962,8 +975,8 @@ tree = "sha256:156978687fc49b2e6f13783b34b051309f5fc92a2a18d5fe25c8fa19e6a13363"
 
 [[content]]
 item = "pkg:herdr-app"
-rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
-tree = "sha256:5e35a2d5a6bf668011ed175badb2ffb6fb7a48018213fcce5062c530b13f7878"
+rev = "963a23a065f0a5770192fd3805da1e7c21bdd8a7"
+tree = "sha256:956d6996b31a8e4a1eea44b716b432cdb1baf195d960b9022b7cff9c9288d85c"
 
 [[content]]
 item = "pkg:herdr-automatic-rename"

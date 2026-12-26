@@ -167,7 +167,7 @@
                     "fold": 11,
                     "check": 14
                   },
-                  "glyph_font": "CaskaydiaCove NFM",
+                  "glyph_font": "Nerdwand Mono",
                   "focused_row_style": "fade",
                   "focused_row_fade": {
                     "start": 5,
@@ -275,7 +275,7 @@
                     "merged": "#cba6f7",
                     "id": "#5c6fae"
                   },
-                  "glyph_font": "CaskaydiaCove NFM",
+                  "glyph_font": "Nerdwand Mono",
                   "light": {
                     "colors": {
                       "conflict": "#d20f39",
@@ -450,7 +450,7 @@
               },
               "inactive_dim": 42,
               "fg": "#11111b",
-              "glyph_font": "CaskaydiaCove NFM",
+              "glyph_font": "Nerdwand Mono",
               "active_fill": "#ffffff17",
               "glyph_size": 14,
               "light": {

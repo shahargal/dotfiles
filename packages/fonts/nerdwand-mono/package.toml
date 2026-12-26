@@ -1,0 +1,16 @@
+schema = 1
+name = "nerdwand-mono"
+description = "Nerdwand Mono: Nordwand Mono patched locally with single-cell Nerd Font icons"
+providers_only = true
+requires = ["fontforge", "uv"]
+
+# From Ofir's dotfiles (packages/fonts/font-nerdwand-lyth), without Lyth Mono.
+# `.nerdwand-plain-italic-ekvwx` marks a finished patch run.
+[providers.script]
+check = '''
+d="$HOME/Library/Fonts"
+[ -f "$d/.nerdwand-plain-italic-ekvwx" ] && ls "$d"/NerdwandMono-*.ttf >/dev/null 2>&1
+'''
+versionless = true
+timeout     = "40m"
+install     = "install.sh"
