@@ -595,6 +595,16 @@
           "content": {
             "mod": "notify"
           }
+        },
+        {
+          "id": "awake",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "awake"
+          }
         }
       ]
     }

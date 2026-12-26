@@ -1,0 +1,15 @@
+schema = 1
+name = "awake"
+description = "Menu-bar cup that keeps the Mac awake, also controlled from the Herdr app; built from our fork of Ofir's"
+when = 'os = "macos"'
+providers_only = true
+
+# A fixed commit of our fork: adds the command line, "while agents work", the 12-hour limit and the 20% battery
+# default. Lid-closed mode is left out on purpose: it needs a sudoers rule (see the fork's README).
+[providers.git]
+url     = "https://github.com/shahargal/awake.git"
+dst     = "~/workspace/personal/awake"
+rev     = "226b8e6"
+timeout = "10m"
+build   = "make install"
+check   = "test -x /Applications/Awake.app/Contents/MacOS/Awake"

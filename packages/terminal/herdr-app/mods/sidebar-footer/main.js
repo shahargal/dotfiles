@@ -1,9 +1,10 @@
 // The sidebar's footer with the bottom status bar folded in, so the terminals get its row:
 // the machine and agent counts of `workspace-status` beside the Settings, Add machine and
-// command palette entries of `workspace-chrome`'s footer.
+// command palette entries of `workspace-chrome`'s footer, and a cup that keeps the Mac awake (mods/awake).
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { theme, run, spaces, agents, keys, window, layout, updates } from "herdr";
+import { theme, run, spaces, agents, keys, window, layout, updates, shared, openOverlay } from "herdr";
+import { KEY, cup } from "./cup.js";
 
 const ICONS = "mods/workspace-chrome";
 
@@ -30,6 +31,11 @@ function paletteKey() {
 }
 
 export default class SidebarFooter extends View {
+  init(_props, cx) {
+    // The cup's time left.
+    cx.timer.every(20000, () => { if (shared(KEY)?.active) cx.notify(); });
+  }
+
   render() {
     const t = theme();
     const collapsed = narrow();
@@ -49,10 +55,21 @@ export default class SidebarFooter extends View {
       .child(collapsed ? `${list.length}` : `${list.length} ${list.length === 1 ? "agent" : "agents"}`)
       .when(needs > 0, (el) => el.child(div().text_color(t.blocked).child(`· ${needs} blocked`)));
 
+    // Dim while off, bright with the time left while on.
+    const c = cup(shared(KEY), Date.now());
+    const awake = hit("awake", c.tip, () => run("awake.toggle"))
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        openOverlay({ mod: "term-menu", kind: "popup", width: 250, height: 200, props: { tab: "awake" } });
+      })
+      .text_color(c.on ? t.accent : t.dim)
+      .child(svg("mods/awake/cup.svg").size(14).flex_none());
+
     if (collapsed) {
       return v_flex().size_full().bg(t.chrome).border_t(1).border_color(t.border).pt(4).pb(8).items_center().gap(2).text_size(11.5)
         .child(hit("settings", "Settings", () => run("app.settings")).relative().child(icon("settings"))
           .when(ready, (el) => el.child(dot(t.accent).absolute().top(4).right(3))))
+        .child(awake)
         .child(div().id("agents").h(26).flex().items_center().text_color(t.muted).tooltip(`${machine} · ${list.length} agents`).child(agentCount));
     }
 
@@ -65,6 +82,7 @@ export default class SidebarFooter extends View {
         .child(icon(space?.machine ? "server" : "monitor"))
         .child(div().flex_1().min_w(0).truncate().child(machine))
         .child(agentCount))
+      .child(awake.when(Boolean(c.label), (el) => el.child(c.label)))
       .child(hit("machine", "Add machine", () => run("mod.open", { name: "machine-add" })).text_color(t.dim).child(icon("plus")))
       .child(hit("palette", "Command palette", () => run("app.palette")).text_color(t.dim).child(key ?? "commands"));
   }

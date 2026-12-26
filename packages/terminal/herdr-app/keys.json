@@ -98,6 +98,7 @@
     "cmd-shift-c": "tree-sidebar.toggle-mode",
     "ctrl-b -": "navigator.jump-back",
     "ctrl-b a": "tree-sidebar.toggle-subagents",
+    "ctrl-b shift-a": "awake.toggle",
     "ctrl-b o": "pane.split:down",
     "ctrl-b shift-h": "pane.swap:left",
     "ctrl-b shift-j": "pane.swap:down",

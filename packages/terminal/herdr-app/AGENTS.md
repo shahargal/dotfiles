@@ -20,6 +20,7 @@ Ofir's forks of the Herdr 2 app (`ofirgall/herdr-app`) and its core (`ofirgall/h
   - F8, fork and links pass the saved mode as `--permission-mode` (none saved: Grok's default). SessionStart always says `default`, so the mode is taken from messages only: a Shift+Tab counts after the next one. While plan is on, Grok reports only `plan`, not the mode under it.
   - Background commands are listed at turn end; Grok takes a new turn when one ends, which drops it.
   - `grok --fork` picks the new id itself, so `mods/fork` starts it with `HERDR_GROK_FORK=<parent>:<random>` and the hook adds the row to `grok-forks.tsv`. Its transcript columns are `grok/<id>.jsonl`: not files, they are what a link passes to `fork.open:`.
+- Keep awake: `mods/awake` drives the menu-bar app Awake (`packages/desktop/awake`, our fork `shahargal/awake`) through its command line and shares its state file as `shared("awake.state")`. The cup in `sidebar-footer` and its menu in `term-menu` only show that and run `awake.*` commands. While "agents" is on and a local agent works, it runs `Awake renew` each minute (5 more minutes), so a dead Herdr can't keep the Mac awake. Limits (12 hours, 20% battery) belong in Awake, not here.
 - `post_init.zsh` doesn't auto-start `ez` when `HC_TERMINAL_ID` is set, else each new space opens a picker.
 - Known limit (ez / Herdr): renaming an ez session while its space is open leaves the old space behind.
 - The PR panel uses the active `gh` account only.

@@ -6,6 +6,7 @@
 // "group" is a sidebar group header's menu (target { id, machine }; id null: Ungrouped); "group-pick" is the
 // space menu's "Move to group ›" list (target { id: the space }), which sends tree-sidebar.move-to-group:<space>:<group>.
 // "tab-list" (the tab strip's shells pill, target { tabs: [{ id, name }] }) runs tab.select for the one chosen.
+// "awake" is the footer cup's menu (mods/awake).
 // Chats mode (tree-sidebar): "chat" (a chat row's menu, target { id, machine, actions: [{ id, label }] }), "chat-pick" (its
 // "Move…": the groups of its machine, target { id, machine }), "chat-group" (a card header's menu, target { id, machine,
 // kind, name, minimized }) and "chat-folder" (which repo a new chat starts in, target { machine, folders }). Each item
@@ -136,6 +137,17 @@ function items(p, git) {
         ]),
       ];
     }
+    case "awake": {
+      // sidebar-footer's cup; mods/awake runs them.
+      const s = shared("awake.state") ?? {};
+      return [
+        ["1 hour", "awake.on:1h", {}],
+        ["4 hours", "awake.on:4h", {}],
+        ["No limit (12 hours at most)", "awake.on:12h", {}],
+        [`While agents work${s.agents ? " ✓" : ""}`, "awake.agents", {}],
+        ...(s.active || s.agents ? [["Off", "awake.off", {}]] : []),
+      ];
+    }
     case "chat-folder":
       return (tg.folders ?? []).map((f) => [f.repo.split("/").pop() || f.repo, `tree-sidebar.chat-action:${JSON.stringify({ a: "folder", m: tg.machine, f: f.repo })}`, {}]);
     case "group-pick": {
@@ -171,6 +183,7 @@ function items(p, git) {
 
 function menuIcon(command, args) {
   if (command === "copy") return "mods/term-menu/copy.svg";
+  if (command.startsWith("awake.")) return command === "awake.off" ? "mods/workspace-chrome/x.svg" : command === "awake.agents" ? "mods/awake/cup.svg" : "mods/workspace-chrome/clock.svg";
   if (command.startsWith("tree-sidebar.chat-action:")) {
     let a = "";
     try { a = JSON.parse(command.slice("tree-sidebar.chat-action:".length)).a; } catch {}

@@ -34,6 +34,7 @@ dst = "~/.config/herdr-app/keys.json"
 # has a refresh command; copy-mode also takes the keys of Rex's copy mode. mods/reviewr is ours.
 # tree-sidebar, pull-requests and tab-status take a `light` prop (light.js): their colors on a light theme.
 # Grok: fork and nvim-aware's F8 take it, term-menu offers its fork, tree-sidebar shows its subagents, background commands and hover card with fork links (grok.js).
+# awake is ours: it drives the Awake app, with a cup in sidebar-footer and its menu in term-menu.
 # easymotion, fork, sizes, tree-sidebar and reviewr need the fork of the app.
 # A changed mod loads after an app restart.
 [[files]]
@@ -103,6 +104,10 @@ dst = "~/.config/herdr-app/mods/auto-rename"
 [[files]]
 src = "mods/notify"
 dst = "~/.config/herdr-app/mods/notify"
+
+[[files]]
+src = "mods/awake"
+dst = "~/.config/herdr-app/mods/awake"
 
 [[files]]
 src = "mods/new-tab"

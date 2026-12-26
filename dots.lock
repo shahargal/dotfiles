@@ -61,6 +61,15 @@ locked_at = "2026-12-25T19:37:25Z"
 by_rev = "7128134f"
 
 [[pkg]]
+name = "awake"
+platform = "*"
+provider = "git"
+rev = "226b8e6fa452956a8ec29259c772b4ec78d48b56"
+source = "git+https://github.com/shahargal/awake.git"
+locked_at = "2026-12-26T11:58:55Z"
+by_rev = "86ab6522"
+
+[[pkg]]
 name = "awscli"
 platform = "macos-27.3/aarch64"
 provider = "brew"
@@ -938,8 +947,8 @@ tree = "sha256:d8a8f2d1b6af6234cc5299afa0e9fd746de6bf678f9eef6a5485030b9fa3c265"
 
 [[content]]
 item = "pkg:grok"
-rev = "81b73b8f8512a7eb35d4e3913db4b5eb38fddf41"
-tree = "sha256:43901ed4240be10cad57208565df37d3183af75edd3896dc728bdc7706b01ba6"
+rev = "86ab6522d3a120a3321adcf2c4339f0a80cea92e"
+tree = "sha256:fb33f8d12ed5cc77f7e6322ce91fbb73a93e8bed1895d346670f994af8dfc1bd"
 
 [[content]]
 item = "pkg:gstreamer"

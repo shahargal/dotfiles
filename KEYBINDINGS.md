@@ -137,6 +137,7 @@ When inside nvim or a nested tmux session, `Alt+key` is passed through. Adding S
 | Cmd+F5 / Cmd+Shift+F5 | Reset sizes / save them as default |
 | Cmd+F6 | Reload config |
 | Prefix + n | Note popup |
+| Prefix + Shift+a | Keep the Mac awake: on / off (same as the menu-bar cup) |
 | Prefix + r / Shift+r | Reload / resume an agent chat |
 | Prefix + u | Open a URL from the screen |
 | Prefix + Shift+hjkl (or Alt+Shift+hjkl) / Ctrl+hjkl | Swap / resize pane |
