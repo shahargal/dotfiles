@@ -39,3 +39,16 @@ if [[ -n "${HERDR_PANE_ID:-}" ]]; then
 		herdr-last-tab daemon
 	fi
 fi
+
+# Rex tints its sidebar from the theme's background, which Ofirkai makes navy. Keep the terminal itself
+# black. Runs at each prompt because programs like nvim reset the color when they exit.
+if [[ -n "${REX_BLOCK:-}" && "$OSTYPE" == darwin* ]]; then
+	_rex_black_background() {
+		if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == Dark ]]; then
+			printf '\e]11;#000000\e\\'
+		else
+			printf '\e]111\e\\'
+		fi
+	}
+	add-zsh-hook precmd _rex_black_background
+fi
